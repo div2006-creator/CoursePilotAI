@@ -93,6 +93,8 @@ class TopicGraphNode(BaseModel):
     description: Optional[str] = None
     parent_id: Optional[str] = None
     subtopic_count: int = 0
+    mastery_status: str = "not_assessed"
+    mastery_score: Optional[float] = None
 
 
 class TopicGraphEdge(BaseModel):

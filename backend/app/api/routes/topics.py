@@ -54,12 +54,18 @@ router = APIRouter()
 )
 def extract_course_topics_endpoint(
     course_id: uuid.UUID,
+    replace: bool = False,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TopicExtractionResponse:
     """Analyze course syllabus documents with local LLM and generate a topic knowledge graph."""
     try:
-        return extract_topics_from_course(db, course_id, current_user.id)
+        return extract_topics_from_course(
+            db,
+            course_id,
+            current_user.id,
+            replace_existing=replace,
+        )
     except CourseAccessDeniedError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

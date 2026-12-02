@@ -1,12 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   BrowserRouter as Router,
+  NavLink,
   Outlet,
   Route,
   Routes,
 } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  BotMessageSquare,
+  CalendarCheck,
+  BarChart3,
+} from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
-import { Navbar } from './components/common/Navbar';
+import { ThemeProvider } from './context/ThemeContext';
+import { Sidebar } from './components/common/Sidebar';
+import { Header } from './components/common/Header';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { Dashboard } from './pages/Dashboard';
 import { Courses } from './pages/Courses';
@@ -24,50 +33,127 @@ import { Register } from './pages/Register';
 import { LandingPage } from './pages/LandingPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-const AuthenticatedLayout: React.FC = () => (
-  <ProtectedRoute>
-    <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
-      <Navbar />
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Outlet />
-      </main>
-      <footer className="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-400">
-        CoursePilot AI &bull; Personalized Learning Recovery Platform
-      </footer>
-    </div>
-  </ProtectedRoute>
-);
+const AuthenticatedLayout: React.FC = () => {
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  return (
+    <ProtectedRoute>
+      <div className="min-h-screen flex bg-[#f4f7fc] dark:bg-[#070b18] text-slate-800 dark:text-slate-100 transition-colors duration-200">
+        {/* Sleek Sidebar matching design */}
+        <Sidebar
+          isOpen={isMobileSidebarOpen}
+          onClose={() => setIsMobileSidebarOpen(false)}
+        />
+
+        {/* Main Content Column */}
+        <div className="flex-1 flex flex-col min-w-0">
+          <Header onMenuToggle={() => setIsMobileSidebarOpen((prev) => !prev)} />
+
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-20 md:pb-8">
+            <Outlet />
+          </main>
+
+          <footer className="hidden md:block py-4 text-center text-xs text-slate-400 dark:text-slate-600 border-t border-slate-200/60 dark:border-slate-800/80">
+            CoursePilot AI &bull; Personalized Learning Recovery Platform
+          </footer>
+        </div>
+
+        {/* Mobile Bottom Navigation Bar (as seen in right mobile mockup) */}
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white/95 dark:bg-[#0e1428]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 z-40 flex items-center justify-around px-2">
+          <NavLink
+            to="/dashboard"
+            className={({ isActive }) =>
+              `flex flex-col items-center space-y-1 py-1 px-3 text-[11px] font-semibold transition-colors ${
+                isActive
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : 'text-slate-400 hover:text-slate-600'
+              }`
+            }
+          >
+            <LayoutDashboard className="w-5 h-5" />
+            <span>Home</span>
+          </NavLink>
+
+          <NavLink
+            to="/tutor"
+            className={({ isActive }) =>
+              `flex flex-col items-center space-y-1 py-1 px-3 text-[11px] font-semibold transition-colors ${
+                isActive
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : 'text-slate-400 hover:text-slate-600'
+              }`
+            }
+          >
+            <BotMessageSquare className="w-5 h-5" />
+            <span>Tutor</span>
+          </NavLink>
+
+          <NavLink
+            to="/study-plan"
+            className={({ isActive }) =>
+              `flex flex-col items-center space-y-1 py-1 px-3 text-[11px] font-semibold transition-colors ${
+                isActive
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : 'text-slate-400 hover:text-slate-600'
+              }`
+            }
+          >
+            <CalendarCheck className="w-5 h-5" />
+            <span>Planner</span>
+          </NavLink>
+
+          <NavLink
+            to="/analytics"
+            className={({ isActive }) =>
+              `flex flex-col items-center space-y-1 py-1 px-3 text-[11px] font-semibold transition-colors ${
+                isActive
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : 'text-slate-400 hover:text-slate-600'
+              }`
+            }
+          >
+            <BarChart3 className="w-5 h-5" />
+            <span>Analytics</span>
+          </NavLink>
+        </nav>
+      </div>
+    </ProtectedRoute>
+  );
+};
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <Router>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <Router>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
 
-          <Route element={<AuthenticatedLayout />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/courses" element={<Courses />} />
-            <Route path="/courses/:courseId" element={<CourseDetails />} />
-            <Route path="/courses/:courseId/diagnostic" element={<Diagnostic />} />
-            <Route path="/courses/:courseId/diagnostic/:sessionId/result" element={<DiagnosticResult />} />
-            <Route path="/courses/:courseId/topics" element={<Topics />} />
-            <Route path="/courses/:courseId/graph" element={<KnowledgeGraph />} />
-            <Route path="/courses/:courseId/knowledge-gaps" element={<KnowledgeGaps />} />
-            <Route path="/courses/:courseId/study-plan" element={<StudyPlanPage />} />
-            <Route path="/courses/:courseId/tutor" element={<TutorPage />} />
-            <Route path="/courses/:courseId/topics/:topicId/tutor" element={<TutorPage />} />
-            <Route path="/courses/:courseId/analytics" element={<AnalyticsPage />} />
-            <Route path="/tutor" element={<TutorPage />} />
-            <Route path="/study-plan" element={<StudyPlanPage />} />
-            <Route path="/analytics" element={<AnalyticsPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </Router>
-    </AuthProvider>
+            <Route element={<AuthenticatedLayout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/courses" element={<Courses />} />
+              <Route path="/courses/:courseId" element={<CourseDetails />} />
+              <Route path="/courses/:courseId/diagnostic" element={<Diagnostic />} />
+              <Route path="/courses/:courseId/diagnostic/:sessionId/result" element={<DiagnosticResult />} />
+              <Route path="/courses/:courseId/topics" element={<Topics />} />
+              <Route path="/courses/:courseId/graph" element={<KnowledgeGraph />} />
+              <Route path="/courses/:courseId/knowledge-gaps" element={<KnowledgeGaps />} />
+              <Route path="/courses/:courseId/study-plan" element={<StudyPlanPage />} />
+              <Route path="/courses/:courseId/tutor" element={<TutorPage />} />
+              <Route path="/courses/:courseId/topics/:topicId/tutor" element={<TutorPage />} />
+              <Route path="/courses/:courseId/analytics" element={<AnalyticsPage />} />
+              <Route path="/tutor" element={<TutorPage />} />
+              <Route path="/study-plan" element={<StudyPlanPage />} />
+              <Route path="/analytics" element={<AnalyticsPage />} />
+              <Route path="/knowledge-graph" element={<KnowledgeGraph />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </Router>
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 

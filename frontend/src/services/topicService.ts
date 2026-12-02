@@ -9,10 +9,16 @@ import {
 } from '../types';
 
 export const extractTopics = async (
-  courseId: string
+  courseId: string,
+  replace = false
 ): Promise<ApiResponse<TopicExtractionData>> => {
   const response = await apiClient.post<ApiResponse<TopicExtractionData>>(
-    `/courses/${encodeURIComponent(courseId)}/extract-topics`
+    `/courses/${encodeURIComponent(courseId)}/extract-topics`,
+    undefined,
+    {
+      params: replace ? { replace: true } : undefined,
+      timeout: 120000,
+    }
   );
   return response.data;
 };

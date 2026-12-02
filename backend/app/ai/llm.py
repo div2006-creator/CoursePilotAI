@@ -1,4 +1,4 @@
-"""Local LLM client integrating with Ollama."""
+"""LLM client supporting local Ollama and remote OpenAI-compatible endpoints (e.g. ollama.com/v1)."""
 from __future__ import annotations
 
 import logging
@@ -36,36 +36,54 @@ def get_ollama_base_url() -> str:
     return settings.OLLAMA_BASE_URL.rstrip("/")
 
 
+def _is_openai_compatible(base_url: str) -> bool:
+    """Check if the base URL points to an OpenAI-compatible /v1 endpoint."""
+    clean = base_url.rstrip("/")
+    return clean.endswith("/v1") or "/v1" in clean
+
+
 def check_ollama_status(
     base_url: Optional[str] = None,
     timeout: float = 3.0,
 ) -> tuple[bool, str, list[str]]:
-    """Check whether the Ollama server is running and list installed models.
+    """Check whether the LLM server is running and list installed/available models.
+
+    Supports both native Ollama endpoints (/api/tags) and OpenAI-compatible endpoints (/v1/models).
 
     Returns:
         (is_running, message, installed_models_list)
     """
-    url = (base_url or get_ollama_base_url()) + "/api/tags"
+    effective_base = (base_url or get_ollama_base_url()).rstrip("/")
+    is_v1 = _is_openai_compatible(effective_base)
+    url = f"{effective_base}/models" if is_v1 else f"{effective_base}/api/tags"
+
+    headers: dict[str, str] = {}
+    if getattr(settings, "OLLAMA_API_KEY", None):
+        headers["Authorization"] = f"Bearer {settings.OLLAMA_API_KEY}"
+
     try:
-        with httpx.Client(timeout=timeout) as client:
+        with httpx.Client(timeout=timeout, headers=headers) as client:
             resp = client.get(url)
             if resp.status_code == 200:
                 data = resp.json()
-                models = [m.get("name", "") for m in data.get("models", [])]
-                return True, "Ollama is running", models
+                if is_v1:
+                    models = [m.get("id", "") for m in data.get("data", [])]
+                else:
+                    models = [m.get("name", "") for m in data.get("models", [])]
+                return True, "LLM server is running", models
             return (
                 False,
-                f"Ollama returned unexpected status code {resp.status_code}",
+                f"LLM server returned status code {resp.status_code}: {resp.text[:120]}",
                 [],
             )
     except httpx.ConnectError:
         return (
             False,
-            f"Ollama server not reachable at {url}. Run 'ollama serve' to start it.",
+            f"LLM server not reachable at {url}.",
             [],
         )
     except Exception as exc:
-        return False, f"Error connecting to Ollama: {exc}", []
+        return False, f"Error connecting to LLM server: {exc}", []
 
 
 def generate_completion(
@@ -75,8 +93,9 @@ def generate_completion(
     temperature: float = 0.1,
     model: Optional[str] = None,
     timeout: Optional[float] = None,
+    max_tokens: Optional[int] = None,
 ) -> str:
-    """Generate completion from local Ollama model.
+    """Generate completion from local Ollama or OpenAI-compatible endpoint.
 
     Args:
         prompt: User / task prompt.
@@ -90,65 +109,92 @@ def generate_completion(
         Generated text string (guaranteed valid JSON if response_format="json" is respected).
 
     Raises:
-        OllamaConnectionError: If Ollama server is offline.
-        OllamaModelNotFoundError: If the target model has not been pulled.
+        OllamaConnectionError: If LLM server is offline.
+        OllamaModelNotFoundError: If the target model is not available.
         OllamaTimeoutError: If inference exceeds timeout limit.
         OllamaGenerationError: If generation fails.
     """
     base_url = get_ollama_base_url()
     target_model = model or settings.OLLAMA_MODEL
     req_timeout = timeout if timeout is not None else float(settings.OLLAMA_TIMEOUT_SECONDS)
+    is_v1 = _is_openai_compatible(base_url)
 
-    payload: dict[str, Any] = {
-        "model": target_model,
-        "prompt": prompt,
-        "stream": False,
-        "options": {
-            "temperature": temperature,
-        },
+    headers: dict[str, str] = {
+        "Content-Type": "application/json",
     }
-    if system:
-        payload["system"] = system
-    if response_format:
-        payload["format"] = response_format
+    if getattr(settings, "OLLAMA_API_KEY", None):
+        headers["Authorization"] = f"Bearer {settings.OLLAMA_API_KEY}"
 
-    endpoint = f"{base_url}/api/generate"
+    if is_v1:
+        # OpenAI-compatible /chat/completions format
+        endpoint = f"{base_url}/chat/completions"
+        messages = []
+        if system:
+            messages.append({"role": "system", "content": system})
+        messages.append({"role": "user", "content": prompt})
+
+        payload: dict[str, Any] = {
+            "model": target_model,
+            "messages": messages,
+            "temperature": temperature,
+        }
+        if max_tokens is not None:
+            payload["max_tokens"] = max_tokens
+        elif response_format == "json":
+            payload["max_tokens"] = 4096
+        if response_format == "json":
+            payload["response_format"] = {"type": "json_object"}
+    else:
+        # Native Ollama /api/generate format
+        endpoint = f"{base_url}/api/generate"
+        payload = {
+            "model": target_model,
+            "prompt": prompt,
+            "stream": False,
+            "options": {
+                "temperature": temperature,
+            },
+        }
+        if system:
+            payload["system"] = system
+        if response_format:
+            payload["format"] = response_format
 
     try:
-        with httpx.Client(timeout=req_timeout) as client:
+        with httpx.Client(timeout=req_timeout, headers=headers) as client:
             response = client.post(endpoint, json=payload)
 
             if response.status_code == 404:
                 raise OllamaModelNotFoundError(
-                    f"Model '{target_model}' not found on Ollama server at {base_url}. "
-                    f"Pull it using: 'ollama pull {target_model}'"
+                    f"Model '{target_model}' not found on server at {base_url}."
                 )
 
             if response.status_code != 200:
                 raise OllamaGenerationError(
-                    f"Ollama returned HTTP {response.status_code}: {response.text}"
+                    f"LLM server returned HTTP {response.status_code}: {response.text}"
                 )
 
             data = response.json()
-            generated_text = data.get("response", "")
+            if is_v1:
+                choices = data.get("choices", [])
+                if not choices:
+                    raise OllamaGenerationError("Model returned no choices in response")
+                generated_text = choices[0].get("message", {}).get("content", "")
+            else:
+                generated_text = data.get("response", "")
+
             if not generated_text:
-                raise OllamaGenerationError("Ollama returned an empty response")
+                raise OllamaGenerationError("LLM returned an empty response")
 
             return generated_text
 
     except httpx.ConnectError as exc:
-        msg = (
-            f"Could not connect to Ollama server at {base_url}. "
-            "Please ensure Ollama is installed and running (`ollama serve`)."
-        )
+        msg = f"Could not connect to LLM server at {base_url}."
         logger.error(msg)
         raise OllamaConnectionError(msg) from exc
 
     except (httpx.ReadTimeout, httpx.WriteTimeout, httpx.ConnectTimeout) as exc:
-        msg = (
-            f"Ollama inference timed out after {req_timeout:.0f}s. "
-            f"Consider using a smaller model or increasing OLLAMA_TIMEOUT_SECONDS."
-        )
+        msg = f"LLM inference timed out after {req_timeout:.0f}s."
         logger.error(msg)
         raise OllamaTimeoutError(msg) from exc
 
@@ -156,7 +202,6 @@ def generate_completion(
         raise
 
     except Exception as exc:
-        msg = f"Unexpected error while communicating with Ollama: {exc}"
+        msg = f"Unexpected error while communicating with LLM server: {exc}"
         logger.error(msg)
         raise OllamaGenerationError(msg) from exc
-

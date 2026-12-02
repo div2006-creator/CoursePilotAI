@@ -10,6 +10,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { ThemeToggle } from './ThemeToggle';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
@@ -29,7 +30,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+    <header className="bg-white dark:bg-[#151d30] border-b border-gray-200 dark:border-[#243048] sticky top-0 z-40 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           <Link to="/dashboard" className="flex items-center space-x-3">
@@ -37,8 +38,8 @@ export const Navbar: React.FC = () => {
               <Compass className="w-6 h-6" />
             </div>
             <div>
-              <span className="font-bold text-xl text-gray-900 tracking-tight">CoursePilot</span>
-              <span className="text-xs font-semibold text-indigo-600 ml-1.5 uppercase px-2 py-0.5 bg-indigo-50 rounded-full border border-indigo-100">
+              <span className="font-bold text-xl text-gray-900 dark:text-white tracking-tight">CoursePilot</span>
+              <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 ml-1.5 uppercase px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950/60 rounded-full border border-indigo-100 dark:border-indigo-800">
                 AI
               </span>
             </div>
@@ -56,8 +57,8 @@ export const Navbar: React.FC = () => {
                     className={({ isActive }) =>
                       `flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                         isActive
-                          ? 'bg-indigo-50 text-indigo-700'
-                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                          ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                          : 'text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800/60'
                       }`
                     }
                   >
@@ -68,10 +69,13 @@ export const Navbar: React.FC = () => {
               })}
             </nav>
 
+            {/* Theme Toggle Button */}
+            <ThemeToggle />
+
             {user && (
-              <div className="flex items-center space-x-3 pl-2 sm:pl-4 border-l border-gray-200">
+              <div className="flex items-center space-x-3 pl-2 sm:pl-4 border-l border-gray-200 dark:border-[#243048]">
                 <span
-                  className="hidden lg:inline text-sm font-medium text-gray-700 truncate max-w-[160px]"
+                  className="hidden lg:inline text-sm font-medium text-gray-700 dark:text-slate-300 truncate max-w-[160px]"
                   title={user.email}
                 >
                   {user.name}
@@ -79,7 +83,7 @@ export const Navbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-red-700 hover:bg-red-50 transition-colors"
+                  className="flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                   title="Sign out"
                 >
                   <LogOut className="w-4 h-4" />

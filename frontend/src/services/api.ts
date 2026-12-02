@@ -9,7 +9,7 @@ export const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: 90000,
 });
 
 type UnauthorizedCallback = () => void;
@@ -70,6 +70,9 @@ export const extractApiErrorMessage = (
     }
     if (Array.isArray(data?.detail) && data.detail.length > 0 && data.detail[0]?.msg) {
       return data.detail[0].msg;
+    }
+    if (error.code === 'ECONNABORTED' || error.message.toLowerCase().includes('timeout')) {
+      return 'The request timed out while waiting for the server. Please try again.';
     }
     if (!error.response) {
       return 'Unable to reach the server. Please check that the backend API is running.';

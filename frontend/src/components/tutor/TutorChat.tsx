@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Loader2, Sparkles, MessageSquare } from 'lucide-react';
+import { Send, Loader2, Sparkles, MessageSquare, Paperclip, Mic } from 'lucide-react';
 import { TutorMessage } from '../../types';
 import { ChatMessage } from './ChatMessage';
 
@@ -9,15 +9,8 @@ interface TutorChatProps {
   suggestedAction?: string;
   isSending?: boolean;
   disabled?: boolean;
+  topicName?: string;
 }
-
-const QUICK_ACTIONS = [
-  'Give me an intuitive example with dry run',
-  'Explain in simpler terms',
-  'Give me a practice problem',
-  'What are common edge cases?',
-  'Check my understanding on this',
-];
 
 export const TutorChat: React.FC<TutorChatProps> = ({
   messages,
@@ -25,6 +18,7 @@ export const TutorChat: React.FC<TutorChatProps> = ({
   suggestedAction,
   isSending = false,
   disabled = false,
+  topicName = 'Dynamic Programming',
 }) => {
   const [inputText, setInputText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -53,88 +47,92 @@ export const TutorChat: React.FC<TutorChatProps> = ({
     }
   };
 
-  const handleQuickAction = (actionText: string) => {
-    if (isSending || disabled) return;
-    onSendMessage(actionText);
-  };
-
   return (
-    <div className="flex flex-col h-[650px] bg-gray-50/60 rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
+    <div className="flex flex-col h-[700px] bg-[#0c1222] rounded-3xl border border-slate-800/80 shadow-2xl overflow-hidden text-slate-100">
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 scrollbar-thin scrollbar-thumb-slate-800">
         {messages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center p-8 text-gray-400">
-            <MessageSquare className="w-12 h-12 text-gray-300 mb-3" />
-            <h3 className="text-base font-semibold text-gray-700">
+          <div className="h-full flex flex-col items-center justify-center text-center p-8 text-slate-400">
+            <div className="w-14 h-14 rounded-2xl bg-indigo-950/80 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-4 shadow-lg shadow-indigo-500/10">
+              <MessageSquare className="w-7 h-7" />
+            </div>
+            <h3 className="text-lg font-bold text-white">
               Welcome to your 1-on-1 AI Tutoring Session
             </h3>
-            <p className="text-xs text-gray-500 max-w-sm mt-1">
-              Ask questions, request intuitive code traces, or test your understanding with practice problems.
+            <p className="text-xs sm:text-sm text-slate-400 max-w-md mt-1.5">
+              Ask anything about <strong className="text-indigo-300">{topicName}</strong>. Request intuitive traces, breakdown concepts, or solve practice problems.
             </p>
           </div>
         ) : (
           messages.map((msg) => <ChatMessage key={msg.id} message={msg} />)
         )}
 
-        {/* Loading / Typing Indicator */}
+        {/* Loading Indicator */}
         {isSending && (
-          <div className="flex items-center space-x-2 text-gray-500 text-xs italic bg-white border border-gray-200 py-2.5 px-4 rounded-2xl w-fit shadow-2xs">
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
-            <span>CoursePilot Tutor is reasoning and checking course sources...</span>
+          <div className="flex items-center space-x-2.5 text-indigo-300 text-xs font-medium bg-[#141d38] border border-indigo-500/30 py-2.5 px-4 rounded-2xl w-fit shadow-md animate-pulse">
+            <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
+            <span>AI Tutor is reasoning and checking course references...</span>
           </div>
         )}
 
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Suggested Actions & Quick Prompts */}
-      <div className="border-t border-gray-200 bg-white p-3 space-y-2">
-        {suggestedAction && (
-          <div className="flex items-center space-x-1.5 text-xs text-indigo-700 font-medium px-2">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Suggested: {suggestedAction}</span>
+      {/* Suggested Action Pill */}
+      {suggestedAction && (
+        <div className="px-5 py-2 bg-[#0e162b] border-t border-slate-800/80 flex items-center justify-between text-xs text-indigo-300">
+          <div className="flex items-center space-x-2">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+            <span>Suggested: <strong className="text-indigo-200">{suggestedAction}</strong></span>
           </div>
-        )}
-
-        <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 text-xs">
-          {QUICK_ACTIONS.map((action, idx) => (
-            <button
-              key={idx}
-              type="button"
-              disabled={isSending || disabled}
-              onClick={() => handleQuickAction(action)}
-              className="whitespace-nowrap px-2.5 py-1 rounded-full bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-600 border border-gray-200 hover:border-indigo-200 transition-colors text-[11px] font-medium"
-            >
-              {action}
-            </button>
-          ))}
+          <button
+            type="button"
+            onClick={() => onSendMessage(suggestedAction)}
+            className="text-[11px] font-bold text-indigo-400 hover:text-indigo-300 underline"
+          >
+            Apply
+          </button>
         </div>
+      )}
 
-        {/* Text Input Box */}
-        <form onSubmit={handleSubmit} className="flex items-end space-x-2">
-          <div className="flex-1 relative">
+      {/* Bottom Input Area matching mockup */}
+      <div className="p-4 bg-[#0a0f1d] border-t border-slate-800/80">
+        <form onSubmit={handleSubmit} className="relative flex items-center">
+          <div className="relative flex-1 flex items-center bg-[#131b31] border border-slate-700/60 rounded-2xl px-4 py-2 shadow-inner focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
             <textarea
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isSending || disabled}
-              placeholder="Ask a question, explain in your own words, or ask for examples (Enter to send)..."
-              rows={2}
-              className="w-full resize-none rounded-xl border border-gray-300 p-2.5 text-sm text-gray-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+              rows={1}
+              placeholder="Type your message..."
+              className="w-full bg-transparent text-sm text-slate-100 placeholder-slate-400 focus:outline-none resize-none max-h-24 pr-16"
             />
+            <div className="absolute right-3 flex items-center space-x-2 text-slate-400">
+              <button
+                type="button"
+                className="p-1 hover:text-slate-200 transition-colors"
+                title="Attach file"
+              >
+                <Paperclip className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                className="p-1 hover:text-slate-200 transition-colors"
+                title="Voice input"
+              >
+                <Mic className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={!inputText.trim() || isSending || disabled}
-            className="p-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50 transition-all shadow-xs flex-shrink-0"
+            className="ml-3 p-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-600/30 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-40 disabled:cursor-not-allowed transition-all transform active:scale-95"
             title="Send Message"
           >
-            {isSending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Send className="w-4 h-4" />
-            )}
+            <Send className="w-4 h-4" />
           </button>
         </form>
       </div>
@@ -142,3 +140,4 @@ export const TutorChat: React.FC<TutorChatProps> = ({
   );
 };
 
+export default TutorChat;

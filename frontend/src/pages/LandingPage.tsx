@@ -1,70 +1,80 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Compass,
   ArrowRight,
+  Brain,
   BrainCircuit,
-  CheckCircle2,
-  ShieldCheck,
-  TrendingUp,
-  Award,
+  Compass,
+  GraduationCap,
+  Play,
+  Rocket,
   Sparkles,
-  GitFork,
-  FileText,
-  Check,
+  TrendingUp,
+  Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export const LandingPage: React.FC = () => {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 selection:bg-indigo-500 selection:text-white">
-      {/* Navigation Bar */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md">
-              <Compass className="w-6 h-6" />
+    <div className="min-h-screen bg-[#070b19] text-white selection:bg-indigo-500 selection:text-white font-sans antialiased overflow-x-hidden">
+      {/* GLOBAL BACKGROUND AMBIENCE */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-indigo-900/25 via-blue-900/10 to-transparent blur-[120px]" />
+        <div className="absolute top-[20%] right-[-10%] w-[600px] h-[600px] bg-purple-900/20 rounded-full blur-[140px]" />
+        <div className="absolute top-[40%] left-[-10%] w-[600px] h-[600px] bg-cyan-900/15 rounded-full blur-[140px]" />
+      </div>
+
+      {/* HEADER / NAVIGATION BAR (EXACT MATCH TO TOP-LEFT DESIGN) */}
+      <header className="relative z-50 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+        <div className="flex items-center justify-between">
+          {/* Logo */}
+          <Link to="/" className="flex items-center space-x-2.5 group">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+              <Rocket className="w-5 h-5 text-white" />
             </div>
-            <div>
-              <span className="font-bold text-xl text-gray-900 tracking-tight">CoursePilot</span>
-              <span className="text-xs font-semibold text-indigo-600 ml-1.5 uppercase px-2 py-0.5 bg-indigo-50 rounded-full border border-indigo-100">
-                AI
-              </span>
-            </div>
+            <span className="text-xl font-extrabold tracking-tight text-white group-hover:text-indigo-200 transition-colors">
+              CoursePilot AI
+            </span>
           </Link>
 
-          <nav className="hidden md:flex items-center space-x-6 text-sm font-medium text-gray-600">
-            <a href="#problem" className="hover:text-indigo-600 transition-colors">The Problem</a>
-            <a href="#how-it-works" className="hover:text-indigo-600 transition-colors">How It Works</a>
-            <a href="#workflow" className="hover:text-indigo-600 transition-colors">6-Stage Recovery</a>
-            <a href="#tutor" className="hover:text-indigo-600 transition-colors">AI Tutor</a>
-            <a href="#comparison" className="hover:text-indigo-600 transition-colors">Why CoursePilot</a>
+          {/* Desktop Nav Links */}
+          <nav className="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-300">
+            <a href="#features" className="hover:text-white transition-colors">
+              Features
+            </a>
+            <a href="#how-it-works" className="hover:text-white transition-colors">
+              How It Works
+            </a>
+            <a href="#matrix" className="hover:text-white transition-colors">
+              About
+            </a>
           </nav>
 
-          <div className="flex items-center space-x-3">
+          {/* Right Action Button */}
+          <div className="flex items-center space-x-4">
             {isAuthenticated ? (
               <Link
                 to="/dashboard"
-                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all"
+                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full text-sm font-bold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-lg shadow-indigo-500/30 transition-all hover:scale-105"
               >
-                <span>Dashboard ({user?.name.split(' ')[0]})</span>
+                <span>Dashboard</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-semibold text-gray-700 hover:text-gray-900 transition-colors"
+                  className="hidden sm:inline-block text-sm font-semibold text-slate-300 hover:text-white transition-colors"
                 >
                   Log In
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all hover:shadow"
+                  className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-full text-sm font-bold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-lg shadow-indigo-500/30 transition-all hover:scale-105"
                 >
-                  <span>Start Learning Free</span>
+                  <span>Get Started</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </>
@@ -73,475 +83,225 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* SECTION 1: HERO */}
-      <section className="relative overflow-hidden pt-16 pb-20 lg:pt-24 lg:pb-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-xs font-semibold text-indigo-700 mb-6">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Homingo Hackathon 2026 &bull; Track C3: A Tutor for Every Learner</span>
+      {/* SECTION 1: HERO (EXACT MATCH TO DESIGN MOCKUP) */}
+      <section className="relative overflow-hidden pt-6 pb-20 lg:pt-10 lg:pb-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Top Hero Row: Headline on left, Floating 3D Character on right */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            {/* Left Column (Headline + Subtitle + Action Buttons) */}
+            <div className="lg:col-span-7 space-y-6 text-left">
+              <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-indigo-950/60 border border-indigo-700/50 text-xs font-semibold text-indigo-300 shadow-sm">
+                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Homingo Hackathon 2026 &bull; Track C3: A Tutor for Every Learner</span>
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.12]">
+                Your AI Tutor <br />
+                That Doesn&apos;t Stop <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400">
+                  Until You Understand.
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-300 max-w-xl font-normal leading-relaxed">
+                From knowledge gaps to real understanding. CoursePilot diagnoses what you don&apos;t know, teaches what you&apos;re missing, and verifies what you&apos;ve learned.
+              </p>
+
+              {/* Action Buttons */}
+              <div className="pt-2 flex flex-wrap items-center gap-4">
+                <Link
+                  to={isAuthenticated ? "/dashboard" : "/register"}
+                  className="inline-flex items-center space-x-2 px-7 py-3.5 rounded-full text-base font-bold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-xl shadow-indigo-600/30 transition-all hover:scale-105"
+                >
+                  <span>Start Learning Free</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+
+                <a
+                  href="#how-it-works"
+                  className="inline-flex items-center space-x-2.5 px-6 py-3.5 rounded-full text-base font-semibold text-slate-200 bg-slate-900/80 hover:bg-slate-800/90 border border-slate-700/80 transition-all hover:scale-102"
+                >
+                  <div className="w-6 h-6 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-cyan-400">
+                    <Play className="w-3 h-3 fill-current ml-0.5" />
+                  </div>
+                  <span>Watch Demo</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Right Column: High-Res 3D Student Character with Neon Pedestal & Hologram Books */}
+            <div className="lg:col-span-5 relative flex items-center justify-center">
+              <div className="relative w-full max-w-lg flex items-center justify-center">
+                {/* Ethereal background radial neon glows */}
+                <div className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-indigo-600/30 blur-[100px] pointer-events-none" />
+                <div className="absolute -bottom-6 w-80 h-24 rounded-full bg-cyan-400/30 blur-2xl pointer-events-none" />
+
+                <img
+                  src="/assets/hero-student.png"
+                  alt="AI Student with glowing laptop and neon holographic learning icons"
+                  className="relative z-10 w-full h-auto object-contain filter drop-shadow-[0_25px_60px_rgba(30,58,138,0.7)] transform hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+            </div>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-black text-gray-900 tracking-tight leading-tight max-w-4xl mx-auto">
-            Your AI tutor that <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600">doesn&apos;t stop until you understand.</span>
-          </h1>
-
-          <p className="mt-6 text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto font-normal leading-relaxed">
-            From knowledge gaps to real understanding. CoursePilot diagnoses what you don&apos;t know, teaches what you&apos;re missing, and verifies what you&apos;ve learned.
-          </p>
-
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              to={isAuthenticated ? "/dashboard" : "/register"}
-              className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-7 py-3.5 rounded-xl text-base font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-600/20 transition-all hover:scale-102"
-            >
-              <span>{isAuthenticated ? "Open Workspace" : "Get Started — It's Free"}</span>
-              <ArrowRight className="w-5 h-5" />
-            </Link>
-            <a
-              href="#how-it-works"
-              className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-7 py-3.5 rounded-xl text-base font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-all"
-            >
-              <span>See Demo Flow</span>
-            </a>
-          </div>
-
-          {/* Value Props Pills */}
-          <div className="mt-12 pt-8 border-t border-gray-100 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              <span>Grounded in Your Syllabus</span>
+          {/* Bottom Hero Row: 3 Horizontal Feature Badges Spanning Across Full Hero Width */}
+          <div className="mt-14 pt-8 border-t border-slate-800/40 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="flex items-center space-x-3.5 p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md hover:border-indigo-500/40 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0 shadow-inner">
+                <BrainCircuit className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-white leading-snug">Adaptive Learning</h4>
+                <p className="text-xs text-slate-400 leading-snug mt-0.5">Personalized for you</p>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              <span>Prerequisite DAG Intelligence</span>
+
+            <div className="flex items-center space-x-3.5 p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md hover:border-cyan-500/40 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0 shadow-inner">
+                <TrendingUp className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-white leading-snug">Track Progress</h4>
+                <p className="text-xs text-slate-400 leading-snug mt-0.5">See real improvement</p>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              <span>English &bull; Hindi &bull; Hinglish</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              <span>Verified Fresh Assessments</span>
+
+            <div className="flex items-center space-x-3.5 p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md hover:border-blue-500/40 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0 shadow-inner">
+                <GraduationCap className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-white leading-snug">Ace Your Exams</h4>
+                <p className="text-xs text-slate-400 leading-snug mt-0.5">With confidence</p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* SECTION 2: THE PROBLEM */}
-      <section id="problem" className="py-16 bg-gray-50 border-y border-gray-100">
+      <section id="features" className="py-20 bg-[#0a0f22] border-y border-slate-800/60 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-rose-600">The Problem</h2>
-            <p className="mt-2 text-3xl font-extrabold text-gray-900 tracking-tight">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-rose-400">The Problem</h2>
+            <p className="mt-2 text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Students don&apos;t fail because of a lack of material. They fail because they study blindly.
             </p>
-            <p className="mt-4 text-base text-gray-600 leading-relaxed">
-              When a computer science student struggles with Dynamic Programming, they typically grind 20 more DP problems and fail again. Why? Because the actual blocker is an unmastered foundational concept: <strong>Recursion state trees and base cases</strong>.
+            <p className="mt-4 text-base text-slate-300 leading-relaxed">
+              When an exam date approaches, traditional study habits crumble into cramming, superficial video watching, and guessing.
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
-                1
+          <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-rose-500/40 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center mb-4">
+                <Brain className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-gray-900">Invisible Prerequisite Gaps</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">
-                Textbooks and video lectures present advanced topics linearly without detecting when an underlying foundational dependency is broken.
+              <h3 className="text-lg font-bold text-white">Hidden Knowledge Gaps</h3>
+              <p className="mt-2 text-sm text-slate-400 leading-relaxed">
+                You think you understand a topic until the exam forces you to apply it. The foundational prerequisites you missed weeks ago silently block your progress.
               </p>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-                2
+            <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-amber-500/40 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-4">
+                <Zap className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-gray-900">Passive Chatbot Answers</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">
-                Generic AI chatbots provide instant full answers. Students feel like they understand in the moment, but fail during exams because no genuine concept retrieval was built.
+              <h3 className="text-lg font-bold text-white">Chatbots Don't Teach</h3>
+              <p className="mt-2 text-sm text-slate-400 leading-relaxed">
+                Generic LLMs dump long text answers and solve problems for you. They produce an illusion of competence while leaving your true retention at zero.
               </p>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
-                3
+            <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800/80 hover:border-cyan-500/40 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center mb-4">
+                <Compass className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-gray-900">Repeated-Question Illusions</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">
-                Most platforms quiz students on questions they just saw. High scores measure short-term visual memorization, not verified retention.
+              <h3 className="text-lg font-bold text-white">Fragile Study Plans</h3>
+              <p className="mt-2 text-sm text-slate-400 leading-relaxed">
+                Static calendars break the minute you miss a single day. Without dynamic rebalancing and prerequisite awareness, recovery feels impossible.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 3: HOW COURSEPILOT WORKS */}
-      <section id="how-it-works" className="py-20">
+      {/* SECTION 3: THE SOLUTION */}
+      <section id="how-it-works" className="py-20 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-600">The Solution</h2>
-            <p className="mt-2 text-3xl font-extrabold text-gray-900 tracking-tight">
-              An Adaptive System, Not a Chatbot
-            </p>
-            <p className="mt-3 text-base text-gray-500">
-              CoursePilot combines syllabus document extraction, topological graph analysis, adaptive planning, and a Socratic AI tutor that verifies understanding.
+            <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-400">The Solution</h2>
+            <p className="mt-2 text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              A 3-Stage Pedagogical Loop That Ensures Real Comprehension
             </p>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="p-5 rounded-2xl border border-gray-100 bg-white shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                <FileText className="w-5 h-5" />
-              </div>
-              <h4 className="font-bold text-gray-900">1. Syllabus Ingestion</h4>
-              <p className="text-xs text-gray-500 leading-relaxed">
-                Upload your course PDF. The system extracts units, topics, and subtopics while preserving page-number references for exact citations.
+          <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="p-6 rounded-2xl bg-slate-900/60 border border-indigo-500/30 hover:border-indigo-500/60 transition-all">
+              <div className="text-xs font-bold uppercase text-indigo-400 mb-2">Stage 01</div>
+              <h3 className="text-xl font-bold text-white">Diagnostic Gap Analysis</h3>
+              <p className="mt-2 text-sm text-slate-300 leading-relaxed">
+                Upload your syllabus or course documents. CoursePilot extracts topics, traces prerequisite graphs, and pinpoints exactly where your understanding breaks down.
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl border border-gray-100 bg-white shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                <GitFork className="w-5 h-5" />
-              </div>
-              <h4 className="font-bold text-gray-900">2. Prerequisite DAG</h4>
-              <p className="text-xs text-gray-500 leading-relaxed">
-                Builds an interactive Directed Acyclic Graph showing which foundational concepts must be mastered before advanced topics can be learned.
+            <div className="p-6 rounded-2xl bg-slate-900/60 border border-purple-500/30 hover:border-purple-500/60 transition-all">
+              <div className="text-xs font-bold uppercase text-purple-400 mb-2">Stage 02</div>
+              <h3 className="text-xl font-bold text-white">Socratic 1-on-1 AI Tutoring</h3>
+              <p className="mt-2 text-sm text-slate-300 leading-relaxed">
+                Your AI tutor never dumps direct answers. It walks through 6 structured stages: Diagnosis, Explanation, Step-by-step Trace, Practice, Verification, and Topic Mastery.
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl border border-gray-100 bg-white shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                <Award className="w-5 h-5" />
-              </div>
-              <h4 className="font-bold text-gray-900">3. Diagnostic Engine</h4>
-              <p className="text-xs text-gray-500 leading-relaxed">
-                Evaluates existing knowledge, classifying each concept as Strong (&ge;80%), Developing (50-79%), Weak (&lt;50%), or Unassessed.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-2xl border border-gray-100 bg-white shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <TrendingUp className="w-5 h-5" />
-              </div>
-              <h4 className="font-bold text-gray-900">4. Verified Analytics</h4>
-              <p className="text-xs text-gray-500 leading-relaxed">
-                Fresh assessments exclude repeated questions to verify true post-learning improvement. Tracks exam readiness with reliability warnings.
+            <div className="p-6 rounded-2xl bg-slate-900/60 border border-cyan-500/30 hover:border-cyan-500/60 transition-all">
+              <div className="text-xs font-bold uppercase text-cyan-400 mb-2">Stage 03</div>
+              <h3 className="text-xl font-bold text-white">Adaptive Calendar Rebalancing</h3>
+              <p className="mt-2 text-sm text-slate-300 leading-relaxed">
+                Fall behind or skip a day? CoursePilot dynamically recalculates your daily agenda, prioritizing foundational bottlenecks so you reach exam day fully prepared.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 4: SIX-STAGE LEARNING WORKFLOW */}
-      <section id="workflow" className="py-20 bg-gray-900 text-white">
+      {/* SECTION 4: ARCHITECTURAL COMPARISON MATRIX */}
+      <section id="matrix" className="py-20 bg-[#0a0f22] border-t border-slate-800/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400">The Student Journey</h2>
-            <p className="mt-2 text-3xl font-extrabold tracking-tight">
-              The 6-Stage Learning Recovery Pipeline
-            </p>
-            <p className="mt-3 text-sm text-gray-400">
-              Every learner progresses through a disciplined Socratic pipeline that ensures concepts are thoroughly understood.
-            </p>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-400 uppercase">Stage 01</span>
-                <span className="text-xs text-gray-400 font-mono">UNDERSTAND</span>
-              </div>
-              <h3 className="text-lg font-bold text-white">Syllabus &amp; Structure</h3>
-              <p className="text-xs text-gray-300 leading-relaxed">
-                PDF parsing extracts hierarchical topics and connects prerequisite links into a verified knowledge graph.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-400 uppercase">Stage 02</span>
-                <span className="text-xs text-gray-400 font-mono">DIAGNOSE</span>
-              </div>
-              <h3 className="text-lg font-bold text-white">Gap Identification</h3>
-              <p className="text-xs text-gray-300 leading-relaxed">
-                Targeted diagnostic tests evaluate initial topic-wise accuracy and identify foundational prerequisite bottlenecks.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-400 uppercase">Stage 03</span>
-                <span className="text-xs text-gray-400 font-mono">PLAN</span>
-              </div>
-              <h3 className="text-lg font-bold text-white">Topological Roadmap</h3>
-              <p className="text-xs text-gray-300 leading-relaxed">
-                Kahn&apos;s topological sort schedules foundational blockers first, adapting to daily study minutes and upcoming exam dates.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-400 uppercase">Stage 04</span>
-                <span className="text-xs text-gray-400 font-mono">TEACH</span>
-              </div>
-              <h3 className="text-lg font-bold text-white">Socratic AI Tutor</h3>
-              <p className="text-xs text-gray-300 leading-relaxed">
-                1-on-1 pedagogical dialogue in English, Hindi, or Hinglish with concrete code examples and exact syllabus citations.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-400 uppercase">Stage 05</span>
-                <span className="text-xs text-gray-400 font-mono">VERIFY</span>
-              </div>
-              <h3 className="text-lg font-bold text-white">Interactive Practice</h3>
-              <p className="text-xs text-gray-300 leading-relaxed">
-                3-tier progressive hints guide students through problem solving without giving away the final answer prematurely.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-400 uppercase">Stage 06</span>
-                <span className="text-xs text-gray-400 font-mono">IMPROVE</span>
-              </div>
-              <h3 className="text-lg font-bold text-white">Observable Progress</h3>
-              <p className="text-xs text-gray-300 leading-relaxed">
-                Fresh post-learning assessments record real percentage-point gains, updating topic mastery and exam readiness.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 5: ADAPTIVE AI TUTOR CAPABILITIES */}
-      <section id="tutor" className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-semibold border border-purple-100">
-                <BrainCircuit className="w-3.5 h-3.5" />
-                <span>Pedagogical Socratic State Machine</span>
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
-                An AI Tutor that doesn&apos;t give away answers.
-              </h2>
-              <p className="text-base text-gray-600 leading-relaxed">
-                Unlike LLM chatbots that dump solutions, CoursePilot&apos;s AI tutor uses a guided pedagogical state machine:
-              </p>
-              <div className="space-y-3">
-                <div className="flex items-start gap-3">
-                  <div className="p-1 rounded-md bg-indigo-50 text-indigo-600 mt-0.5">
-                    <Check className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-gray-900">Multi-Language Explanations</h4>
-                    <p className="text-xs text-gray-500">Switch seamlessly between English, Hindi, and Hinglish for intuitive understanding.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="p-1 rounded-md bg-indigo-50 text-indigo-600 mt-0.5">
-                    <Check className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-gray-900">Grounded Syllabus Citations</h4>
-                    <p className="text-xs text-gray-500">Every response references specific syllabus sections (e.g. <em>Source: Unit 2, Page 14</em>) to prevent hallucination.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="p-1 rounded-md bg-indigo-50 text-indigo-600 mt-0.5">
-                    <Check className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-gray-900">3-Tier Progressive Hints</h4>
-                    <p className="text-xs text-gray-500">Subtle directional cues first, followed by structural pointers, and finally direct application guidance.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Visual Chat Mockup */}
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-200 shadow-sm space-y-3">
-              <div className="flex items-center justify-between pb-3 border-b border-gray-200 text-xs">
-                <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="font-bold text-gray-800">AI Tutor &bull; Dynamic Programming State</span>
-                </div>
-                <span className="px-2 py-0.5 bg-indigo-100 text-indigo-800 rounded font-semibold text-[10px]">
-                  Hinglish &bull; Intermediate
-                </span>
-              </div>
-
-              {/* Chat turns */}
-              <div className="space-y-3 text-xs">
-                <div className="p-3 bg-white rounded-xl border border-gray-100 shadow-2xs max-w-[85%] space-y-1">
-                  <span className="font-bold text-indigo-600 block">Student</span>
-                  <p className="text-gray-700">Sir, DP state kya hota hai? Recursion se kaise related hai?</p>
-                </div>
-
-                <div className="p-3 bg-indigo-50/60 rounded-xl border border-indigo-100 shadow-2xs ml-auto max-w-[90%] space-y-1.5">
-                  <span className="font-bold text-indigo-900 block">CoursePilot Tutor</span>
-                  <p className="text-gray-800">
-                    DP state basically ek snapshot hai jo subproblem ko uniquely identify karta hai. Agar Recursion me parameters <code>(i, target)</code> hain, toh DP state <code>dp[i][target]</code> ban jata hai!
-                  </p>
-                  <div className="p-2 bg-white rounded-md border border-indigo-100 text-[11px] text-indigo-700 font-mono">
-                    Citation: [Unit 2: Dynamic Programming, Page 12]
-                  </div>
-                </div>
-
-                <div className="p-3 bg-emerald-50/70 rounded-xl border border-emerald-100 space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-emerald-800">Practice Question Generated</span>
-                    <span className="text-[10px] text-emerald-600 font-semibold">Active Verification</span>
-                  </div>
-                  <p className="text-gray-700">
-                    If a recursive function has two changing variables: <code>index (0 to N)</code> and <code>weight (0 to W)</code>, what is the dimension of the required DP table?
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 6: KNOWLEDGE GRAPH & SECTION 7: EVIDENCE-BASED IMPROVEMENT */}
-      <section className="py-20 bg-gray-50 border-t border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          {/* Knowledge Graph Preview */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-            <div className="space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                Knowledge Graph Engine
-              </span>
-              <h3 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-                See exactly which concept is blocking your progress.
-              </h3>
-              <p className="text-sm text-gray-600 leading-relaxed">
-                Our Directed Acyclic Graph traces concept dependencies across the entire course. When you struggle with <em>Grid DP</em>, CoursePilot flags the real root bottleneck: <em>Recursion and Tabulation</em>.
-              </p>
-              <div className="p-3 bg-white rounded-xl border border-gray-200 text-xs text-gray-600 space-y-1">
-                <span className="font-semibold text-gray-900">Bottleneck Impact Formula:</span>
-                <p className="font-mono text-indigo-700">Impact = DependentCount &times; (1.0 - Mastery) &times; 10</p>
-              </div>
-            </div>
-
-            <div className="p-6 bg-white rounded-2xl border border-gray-200 shadow-sm space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-gray-700 pb-2 border-b border-gray-100">
-                <span>Prerequisite Dependency Chain</span>
-                <span className="text-indigo-600">DAG Traversal</span>
-              </div>
-              <div className="space-y-2 text-xs">
-                <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-                  <span className="font-bold text-emerald-900">Recursion &amp; Base Cases</span>
-                  <span className="text-emerald-700 font-semibold">100% Mastery &bull; Foundational</span>
-                </div>
-                <div className="text-center text-gray-400 font-bold">&darr;</div>
-                <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between">
-                  <span className="font-bold text-amber-900">DP State &amp; Memoization</span>
-                  <span className="text-amber-700 font-semibold">55% Mastery &bull; Developing</span>
-                </div>
-                <div className="text-center text-gray-400 font-bold">&darr;</div>
-                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-between">
-                  <span className="font-bold text-rose-900">Grid DP &amp; Tabulation</span>
-                  <span className="text-rose-700 font-semibold">20% Mastery &bull; Blocked</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Evidence-Based Learning Improvement */}
-          <div className="p-8 bg-white rounded-2xl border border-gray-200 shadow-sm space-y-6">
-            <div className="text-center max-w-2xl mx-auto space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-xs font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Zero Duplicate Question Bias</span>
-              </div>
-              <h3 className="text-2xl font-extrabold text-gray-900">
-                Evidence-Based Learning Verification
-              </h3>
-              <p className="text-xs text-gray-500">
-                We measure learning gains by testing students on <strong>completely fresh questions</strong> that exclude baseline items. High scores reflect true concept mastery.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <span className="text-xs text-gray-400 block uppercase font-medium">Diagnostic Baseline</span>
-                <span className="text-2xl font-bold text-gray-700 mt-1 block">35%</span>
-                <span className="text-[11px] text-gray-500">Initial assessment score</span>
-              </div>
-
-              <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
-                <span className="text-xs text-emerald-700 block uppercase font-medium">Fresh Post-Learning Test</span>
-                <span className="text-2xl font-bold text-emerald-900 mt-1 block">85%</span>
-                <span className="text-[11px] text-emerald-600">Fresh unseen questions only</span>
-              </div>
-
-              <div className="p-4 bg-indigo-50 rounded-xl border border-indigo-100">
-                <span className="text-xs text-indigo-700 block uppercase font-medium">Verified Improvement</span>
-                <span className="text-2xl font-bold text-indigo-900 mt-1 block">+50 pp</span>
-                <span className="text-[11px] text-indigo-600">Observed percentage point gain</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 8: WHY COURSEPILOT IS DIFFERENT */}
-      <section id="comparison" className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-600">Comparison</h2>
-            <p className="mt-2 text-3xl font-extrabold text-gray-900 tracking-tight">
-              Why CoursePilot AI Stands Apart
-            </p>
-            <p className="mt-3 text-sm text-gray-500">
-              Built specifically for deep academic learning and exam recovery, not generic conversation.
-            </p>
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-cyan-400">Architectural Comparison</h2>
+            <p className="mt-2 text-3xl font-extrabold text-white">Why CoursePilot Outperforms Generic LLMs</p>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-gray-600 border border-gray-200 rounded-2xl overflow-hidden shadow-xs">
-              <thead className="bg-gray-50 border-b border-gray-200 text-gray-900 font-bold uppercase text-[11px] tracking-wider">
-                <tr>
-                  <th className="p-4">Capability</th>
-                  <th className="p-4 text-indigo-600 bg-indigo-50/50">CoursePilot AI</th>
-                  <th className="p-4 text-gray-500">Generic LLM Chatbots</th>
-                  <th className="p-4 text-gray-500">Static Practice Platforms</th>
+            <table className="w-full text-left border-collapse bg-slate-900/50 rounded-2xl overflow-hidden border border-slate-800">
+              <thead>
+                <tr className="border-b border-slate-800 bg-slate-950/70 text-xs font-bold uppercase text-slate-400 tracking-wider">
+                  <th className="py-4 px-6">Capability</th>
+                  <th className="py-4 px-6 text-slate-400">Generic AI (ChatGPT / Copilot)</th>
+                  <th className="py-4 px-6 text-indigo-400 bg-indigo-950/40">CoursePilot AI</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-slate-800/80 text-sm">
                 <tr>
-                  <td className="p-4 font-semibold text-gray-900">Root Gap Diagnosis</td>
-                  <td className="p-4 bg-indigo-50/30 text-emerald-700 font-bold">Yes (Traces Prerequisite DAG)</td>
-                  <td className="p-4 text-gray-400">No (Answers question in isolation)</td>
-                  <td className="p-4 text-gray-400">No (Shows raw pass/fail count)</td>
+                  <td className="py-4 px-6 font-semibold text-white">Teaching Methodology</td>
+                  <td className="py-4 px-6 text-slate-400">Direct answer dumping; encourages passive copy-pasting</td>
+                  <td className="py-4 px-6 text-emerald-400 font-semibold bg-indigo-950/20">Active Socratic questioning & guided discovery</td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-semibold text-gray-900">Pedagogical Guardrails</td>
-                  <td className="p-4 bg-indigo-50/30 text-emerald-700 font-bold">Yes (Socratic 6-stage machine)</td>
-                  <td className="p-4 text-gray-400">No (Instantly reveals solutions)</td>
-                  <td className="p-4 text-gray-400">No (Static answer keys)</td>
+                  <td className="py-4 px-6 font-semibold text-white">Knowledge Representation</td>
+                  <td className="py-4 px-6 text-slate-400">Flat text context window without dependency tracking</td>
+                  <td className="py-4 px-6 text-emerald-400 font-semibold bg-indigo-950/20">Directed Acyclic Knowledge Graph (DAG) with prerequisites</td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-semibold text-gray-900">Language Flexibility</td>
-                  <td className="p-4 bg-indigo-50/30 text-emerald-700 font-bold">English &bull; Hindi &bull; Hinglish</td>
-                  <td className="p-4 text-gray-500">Variable / English-centric</td>
-                  <td className="p-4 text-gray-400">English only</td>
+                  <td className="py-4 px-6 font-semibold text-white">Syllabus Grounding</td>
+                  <td className="py-4 px-6 text-slate-400">Prone to hallucination; references external materials</td>
+                  <td className="py-4 px-6 text-emerald-400 font-semibold bg-indigo-950/20">Strict source grounding with chunk-level citations</td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-semibold text-gray-900">Syllabus Grounding</td>
-                  <td className="p-4 bg-indigo-50/30 text-emerald-700 font-bold">Yes (Exact page &amp; unit citations)</td>
-                  <td className="p-4 text-gray-400">No (General web pretraining)</td>
-                  <td className="p-4 text-gray-400">No (Generic question banks)</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-semibold text-gray-900">Verified Improvement</td>
-                  <td className="p-4 bg-indigo-50/30 text-emerald-700 font-bold">Yes (Excludes duplicate questions)</td>
-                  <td className="p-4 text-gray-400">No (No assessment tracking)</td>
-                  <td className="p-4 text-gray-400">No (Tests same repeated items)</td>
+                  <td className="py-4 px-6 font-semibold text-white">Schedule Management</td>
+                  <td className="py-4 px-6 text-slate-400">Static bullet points; zero automated rescheduling</td>
+                  <td className="py-4 px-6 text-emerald-400 font-semibold bg-indigo-950/20">Dynamic rebalancing based on mastery & pace</td>
                 </tr>
               </tbody>
             </table>
@@ -549,30 +309,30 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION 9: FINAL CALL TO ACTION */}
-      <section className="py-20 bg-gradient-to-br from-indigo-900 via-indigo-800 to-indigo-950 text-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Stop studying in circles. Master your course concepts today.
+      {/* FINAL CTA */}
+      <section className="py-20 relative text-center">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
+            Ready to experience an AI tutor that refuses to let you fail?
           </h2>
-          <p className="text-base text-indigo-200 max-w-xl mx-auto font-normal">
-            Upload your syllabus, uncover foundational knowledge gaps, and study with an AI tutor that adapts until you truly understand.
+          <p className="text-base text-slate-300 max-w-xl mx-auto">
+            Set up your course in under two minutes. Upload your syllabus, diagnose your knowledge gaps, and start mastering your subject today.
           </p>
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="pt-2">
             <Link
               to={isAuthenticated ? "/dashboard" : "/register"}
-              className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-8 py-4 rounded-xl text-base font-bold text-indigo-950 bg-amber-400 hover:bg-amber-300 shadow-lg transition-all hover:scale-102"
+              className="inline-flex items-center space-x-2 px-8 py-4 rounded-full text-base font-bold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-xl shadow-indigo-600/30 transition-all hover:scale-105"
             >
-              <span>{isAuthenticated ? "Go to Dashboard" : "Get Started Now"}</span>
+              <span>Get Started Free</span>
               <ArrowRight className="w-5 h-5" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-gray-100 py-8 text-center text-xs text-gray-400">
-        CoursePilot AI &bull; Homingo Hackathon 2026 &bull; Track C3: A Tutor for Every Learner
+      {/* FOOTER */}
+      <footer className="py-8 border-t border-slate-800 text-center text-xs text-slate-500">
+        <p>&copy; 2026 CoursePilot AI &bull; Homingo Hackathon 2026 Track C3: A Tutor for Every Learner</p>
       </footer>
     </div>
   );

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Optional
 import uuid
 
@@ -10,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.models.course import Course
 from app.models.topic import Topic
+from app.models.topic_mastery import TopicMastery
 from app.models.topic_prerequisite import TopicPrerequisite
 from app.schemas.topic import (
     TopicGraphData,
@@ -34,9 +36,27 @@ class CourseOwnershipError(KnowledgeGraphError):
     """Raised when course does not belong to the user."""
 
 
+def _classify_mastery_status(score_ratio: float) -> str:
+    """Map TopicMastery score (0.0 - 1.0) to graph status bucket."""
+    if score_ratio >= 0.75:
+        return "strong"
+    if score_ratio >= 0.45:
+        return "learning"
+    return "weak"
+
+
+def _unit_sort_key(topic: Topic) -> tuple[int, str, str]:
+    """Sort topics chronologically by unit number, then unit label, then name."""
+    unit = (topic.unit_name or "").strip()
+    match = re.search(r"(\d+)", unit)
+    unit_num = int(match.group(1)) if match else 9999
+    return (unit_num, unit.lower(), topic.name.lower())
+
+
 def build_topic_graph(
     topics: list[Topic],
     prerequisites: list[TopicPrerequisite],
+    mastery_map: Optional[dict[str, tuple[str, float]]] = None,
 ) -> TopicGraphData:
     """Build directed graph representation from topics and prerequisite records.
 
@@ -44,13 +64,16 @@ def build_topic_graph(
     Example: `Recursion -> Dynamic Programming`.
     """
     topic_map = {str(t.id): t for t in topics}
+    mastery_lookup = mastery_map or {}
 
     nodes: list[TopicGraphNode] = []
     for t in topics:
+        t_id_str = str(t.id)
         sub_count = len(t.subtopics) if hasattr(t, "subtopics") and t.subtopics else 0
+        m_status, m_score = mastery_lookup.get(t_id_str, ("not_assessed", None))
         nodes.append(
             TopicGraphNode(
-                id=str(t.id),
+                id=t_id_str,
                 label=t.name,
                 unit=t.unit_name,
                 difficulty=t.difficulty,
@@ -58,6 +81,8 @@ def build_topic_graph(
                 description=t.description,
                 parent_id=str(t.parent_id) if t.parent_id else None,
                 subtopic_count=sub_count,
+                mastery_status=m_status,
+                mastery_score=m_score,
             )
         )
 
@@ -110,13 +135,14 @@ def get_course_topic_graph(
     if not course:
         raise CourseOwnershipError("Course not found or access denied")
 
-    # Fetch root topics for the graph (or all topics including subtopics)
-    # Including root topics keeps the high-level concept graph clear and clean
-    topics = db.scalars(
-        select(Topic)
-        .where(Topic.course_id == course_id, Topic.parent_id.is_(None))
-        .order_by(Topic.unit_name.nulls_last(), Topic.name)
-    ).all()
+    # Fetch root topics for the graph sorted naturally by unit number
+    topics = list(
+        db.scalars(
+            select(Topic)
+            .where(Topic.course_id == course_id, Topic.parent_id.is_(None))
+        ).all()
+    )
+    topics.sort(key=_unit_sort_key)
 
     topic_ids = [t.id for t in topics]
     if not topic_ids:
@@ -130,7 +156,19 @@ def get_course_topic_graph(
         )
     ).all()
 
-    graph_data = build_topic_graph(list(topics), list(prerequisites))
+    masteries = db.scalars(
+        select(TopicMastery).where(
+            TopicMastery.user_id == user_id,
+            TopicMastery.topic_id.in_(topic_ids),
+        )
+    ).all()
+    mastery_map: dict[str, tuple[str, float]] = {}
+    for m in masteries:
+        if m.last_assessed_at is not None or m.mastery_score > 0.0:
+            pct = round(max(0.0, min(1.0, float(m.mastery_score))) * 100.0, 1)
+            mastery_map[str(m.topic_id)] = (_classify_mastery_status(float(m.mastery_score)), pct)
+
+    graph_data = build_topic_graph(topics, list(prerequisites), mastery_map=mastery_map)
     return TopicGraphResponse(
         success=True,
         data=graph_data,

@@ -15,6 +15,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from app.ai.llm import LLMError, generate_completion
+from app.config import settings
 from app.core.database import utc_now
 from app.models.attempt import Attempt
 from app.models.course import Course

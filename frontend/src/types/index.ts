@@ -93,6 +93,8 @@ export interface TopicGraphNode {
   description: string | null;
   parent_id: string | null;
   subtopic_count: number;
+  mastery_status?: 'strong' | 'learning' | 'weak' | 'not_assessed' | string;
+  mastery_score?: number | null;
 }
 
 export interface TopicGraphEdge {

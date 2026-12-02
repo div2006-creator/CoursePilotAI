@@ -2,17 +2,17 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import {
   Bot,
-  BookOpen,
   ArrowLeft,
   Loader2,
   AlertCircle,
   CheckCircle,
-  HelpCircle,
-  TrendingUp,
-  RotateCcw,
   Sparkles,
-  ExternalLink,
-  Info,
+  Zap,
+  HelpCircle,
+  BookOpen,
+  Code2,
+  Dumbbell,
+  Compass,
 } from 'lucide-react';
 import {
   Course,
@@ -56,7 +56,7 @@ export const TutorPage: React.FC = () => {
   const queryCourseId = searchParams.get('course_id');
   const queryTopicId = searchParams.get('topic_id');
 
-  // Selection state when navigated to /tutor directly
+  // Selection state
   const [courses, setCourses] = useState<Course[]>([]);
   const [topics, setTopics] = useState<Topic[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string>(
@@ -65,7 +65,7 @@ export const TutorPage: React.FC = () => {
   const [selectedTopicId, setSelectedTopicId] = useState<string>(
     paramTopicId || queryTopicId || ''
   );
-  const [topicDetail, setTopicDetail] = useState<TopicDetail | null>(null);
+  const [, setTopicDetail] = useState<TopicDetail | null>(null);
 
   // Active Session state
   const [session, setSession] = useState<TutorSessionDetail | null>(null);
@@ -125,7 +125,7 @@ export const TutorPage: React.FC = () => {
     fetchTopics();
   }, [selectedCourseId, selectedTopicId]);
 
-  // Load topic detail for sidebar
+  // Load topic detail
   useEffect(() => {
     if (!selectedTopicId) {
       setTopicDetail(null);
@@ -166,13 +166,13 @@ export const TutorPage: React.FC = () => {
       setActiveQuestion(null);
     } catch (err: unknown) {
       console.error('Failed to initialize tutor session', err);
-      setErrorMessage('Could not initialize tutor session. Please verify your connection.');
+      setErrorMessage('Could not initialize tutor session. Please verify connection.');
     } finally {
       setIsLoadingSession(false);
     }
   }, [selectedCourseId, selectedTopicId, planItemId, language, explanationLevel]);
 
-  // Automatically initialize session if URL params exist
+  // Auto initialize if URL params exist
   useEffect(() => {
     const effectiveCourseId = paramCourseId || queryCourseId;
     const effectiveTopicId = paramTopicId || queryTopicId;
@@ -199,7 +199,6 @@ export const TutorPage: React.FC = () => {
       setIsSendingMessage(true);
       setErrorMessage(null);
 
-      // Optimistic user message
       const tempUserMsg: TutorMessage = {
         id: `client-${Date.now()}`,
         session_id: session.id,
@@ -213,12 +212,9 @@ export const TutorPage: React.FC = () => {
       setMessages((prev) => [...prev, tempUserMsg]);
 
       const resp = await sendTutorMessage(session.id, content);
-
-      // Append assistant reply
       setMessages((prev) => [...prev, resp.message]);
       setSuggestedAction(resp.suggested_next_action || '');
 
-      // Update session stage
       setSession((prev) =>
         prev
           ? {
@@ -228,7 +224,6 @@ export const TutorPage: React.FC = () => {
           : null
       );
 
-      // If transition entered PRACTICE, automatically trigger question generation
       if (resp.current_stage === 'PRACTICE' && !activeQuestion) {
         handleGeneratePractice();
       }
@@ -285,7 +280,6 @@ export const TutorPage: React.FC = () => {
       const question = await generatePracticeQuestion(session.id, difficulty);
       setActiveQuestion(question);
 
-      // Also append a system notice in chat
       const practiceNotice: TutorMessage = {
         id: `notice-${Date.now()}`,
         session_id: session.id,
@@ -314,7 +308,6 @@ export const TutorPage: React.FC = () => {
 
     const result = await submitPracticeAnswer(session.id, questionId, answer);
 
-    // Refresh session to get updated metadata and scores
     try {
       const refreshedSession = await getTutorSession(session.id);
       setSession(refreshedSession);
@@ -322,7 +315,6 @@ export const TutorPage: React.FC = () => {
       // ignore
     }
 
-    // Add evaluation message into dialogue
     const evalMessage: TutorMessage = {
       id: `eval-${Date.now()}`,
       session_id: session.id,
@@ -340,12 +332,11 @@ export const TutorPage: React.FC = () => {
     return result;
   };
 
-  // Request Socratic Hint
+  // Request Hint
   const handleRequestHint = async (questionId: string, hintLevel: number) => {
     if (!session) throw new Error('No active session');
     const hintData = await requestHint(session.id, questionId, hintLevel);
 
-    // Also echo hint in chat stream
     const hintMsg: TutorMessage = {
       id: `hint-${Date.now()}`,
       session_id: session.id,
@@ -370,7 +361,7 @@ export const TutorPage: React.FC = () => {
       const finished = await completeTutorSession(session.id);
       setSession(finished);
       setSuccessBanner(
-        'Congratulations! Tutoring session completed and topic mastery evidence recorded.'
+        'Congratulations! Tutoring session completed and topic mastery recorded.'
       );
     } catch (err: unknown) {
       console.error('Failed to complete session', err);
@@ -380,15 +371,17 @@ export const TutorPage: React.FC = () => {
     }
   };
 
+  const currentTopicName = session?.topic_name || topics.find((t) => t.id === selectedTopicId)?.name || 'Dynamic Programming';
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Top Header & Breadcrumbs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
+    <div className="space-y-6 pb-12">
+      {/* Top Banner & Quick Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <div className="space-y-1">
-          <div className="flex items-center space-x-2 text-xs text-gray-500 font-medium">
+          <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
             <Link
               to={selectedCourseId ? `/courses/${selectedCourseId}` : '/courses'}
-              className="hover:text-indigo-600 transition-colors flex items-center space-x-1"
+              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center space-x-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Course</span>
@@ -396,34 +389,25 @@ export const TutorPage: React.FC = () => {
             <span>/</span>
             <span>AI Tutor</span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
               <Bot className="w-5 h-5" />
             </div>
-            <span>
-              {session ? session.topic_name : '1-on-1 Personalized AI Tutor'}
-            </span>
+            <span>{currentTopicName}</span>
           </h1>
-          <p className="text-xs text-gray-500">
-            Socratic concept mastery grounded in your uploaded syllabus materials.
-          </p>
         </div>
 
         {/* Course & Topic Selection Pickers */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <select
             value={selectedCourseId}
             onChange={(e) => setSelectedCourseId(e.target.value)}
             disabled={isLoadingSession || isSendingMessage}
-            className="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
-            <option value="" disabled>
-              Select Course...
-            </option>
+            <option value="" disabled>Select Course...</option>
             {courses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
+              <option key={c.id} value={c.id}>{c.title}</option>
             ))}
           </select>
 
@@ -431,40 +415,29 @@ export const TutorPage: React.FC = () => {
             value={selectedTopicId}
             onChange={(e) => setSelectedTopicId(e.target.value)}
             disabled={isLoadingSession || isSendingMessage || topics.length === 0}
-            className="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[200px]"
           >
-            <option value="" disabled>
-              Select Topic...
-            </option>
+            <option value="" disabled>Select Topic...</option>
             {topics.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} ({t.difficulty})
-              </option>
+              <option key={t.id} value={t.id}>{t.name}</option>
             ))}
           </select>
 
           <button
             type="button"
             onClick={handleStartSession}
-            disabled={
-              !selectedCourseId || !selectedTopicId || isLoadingSession || isSendingMessage
-            }
-            className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition-all shadow-xs"
+            disabled={!selectedCourseId || !selectedTopicId || isLoadingSession || isSendingMessage}
+            className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 transition-all shadow-md shadow-indigo-500/20 active:scale-[0.98]"
           >
             {isLoadingSession ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 <span>Initializing...</span>
               </>
-            ) : session ? (
-              <>
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Restart Session</span>
-              </>
             ) : (
               <>
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Start Tutoring</span>
+                <span>{session ? 'Restart' : 'Start Tutor'}</span>
               </>
             )}
           </button>
@@ -473,104 +446,142 @@ export const TutorPage: React.FC = () => {
 
       {/* Alerts */}
       {errorMessage && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center space-x-2">
-          <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-500" />
+        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300 flex items-center space-x-2">
+          <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-500" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {successBanner && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center space-x-2">
+        <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-xs text-emerald-800 dark:text-emerald-300 flex items-center space-x-2">
           <CheckCircle className="w-4 h-4 flex-shrink-0 text-emerald-600" />
           <span>{successBanner}</span>
         </div>
       )}
 
-      {/* Main Tutor Area */}
-      {session ? (
-        <div className="space-y-6">
-          {/* Teaching State Machine Progress Bar */}
-          <TeachingProgress
-            currentStage={session.current_stage}
-            onSelectStage={handleSelectStage}
-          />
-
-          {/* 3-Column / Responsive Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            {/* Left Column: Topic & Prerequisite Knowledge Context */}
-            <div className="lg:col-span-1 space-y-4">
-              {/* Topic Information Card */}
-              <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs space-y-3">
-                <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                  <div className="flex items-center space-x-1.5 font-semibold text-sm text-gray-900">
-                    <BookOpen className="w-4 h-4 text-indigo-600" />
-                    <span>Topic Context</span>
-                  </div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
-                    {session.status}
-                  </span>
+      {/* Two Column Layout matching Middle-Left Mockup Screen */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Actions Panel matching mockup */}
+        <div className="lg:col-span-3 space-y-5">
+          <div className="bg-[#0b1021] text-slate-100 rounded-3xl border border-slate-800/80 p-5 shadow-xl flex flex-col justify-between space-y-6">
+            {/* Header: AI Tutor - Ask, Learn, Practice */}
+            <div>
+              <div className="flex items-center space-x-3 mb-1">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center text-indigo-400 shadow-md">
+                  <Bot className="w-6 h-6" />
                 </div>
-
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-gray-900">
-                    {session.topic_name}
-                  </h3>
-                  {topicDetail?.unit_name && (
-                    <p className="text-xs text-gray-500 font-medium">
-                      {topicDetail.unit_name}
-                    </p>
-                  )}
-                  {topicDetail?.description && (
-                    <p className="text-xs text-gray-600 leading-relaxed pt-1">
-                      {topicDetail.description}
-                    </p>
-                  )}
+                <div>
+                  <h2 className="text-base font-extrabold text-white">AI Tutor</h2>
+                  <p className="text-[11px] text-slate-400 font-medium">Ask, Learn, Practice</p>
                 </div>
-
-                {/* Prerequisites Trace */}
-                {topicDetail?.prerequisites && topicDetail.prerequisites.length > 0 && (
-                  <div className="pt-2 border-t border-gray-100 space-y-1.5">
-                    <span className="text-xs font-semibold text-gray-700 flex items-center space-x-1">
-                      <TrendingUp className="w-3.5 h-3.5 text-gray-400" />
-                      <span>Foundational Prerequisites</span>
-                    </span>
-                    <div className="space-y-1">
-                      {topicDetail.prerequisites.map((p) => (
-                        <div
-                          key={p.id}
-                          className="flex items-center justify-between p-2 rounded-lg bg-gray-50 border border-gray-200 text-xs text-gray-700"
-                        >
-                          <span className="font-medium truncate max-w-[140px]">
-                            {p.name}
-                          </span>
-                          <span className="text-[10px] font-mono text-gray-400">
-                            {Math.round(p.confidence * 100)}%
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Socratic Pedagogy Guidelines Pill */}
-              <div className="bg-indigo-50/50 rounded-xl border border-indigo-100 p-4 text-xs text-indigo-900 space-y-2">
-                <div className="flex items-center space-x-1.5 font-semibold text-indigo-800">
-                  <Info className="w-4 h-4 text-indigo-600" />
-                  <span>How CoursePilot Teaches</span>
-                </div>
-                <ul className="list-disc list-inside space-y-1 text-indigo-700 text-[11px] leading-relaxed">
-                  <li>Asks diagnostic questions to check prerequisite grasp</li>
-                  <li>Avoids giving direct answers immediately</li>
-                  <li>Provides progressive hints and dry-run code traces</li>
-                  <li>Updates your mastery evidence through practice</li>
-                </ul>
               </div>
             </div>
 
-            {/* Center Column: Tutor Dialogue & Interactive Practice */}
-            <div className="lg:col-span-2 space-y-4">
-              {/* Active Practice Question Card if in PRACTICE stage or generated */}
+            {/* Quick Actions matching mockup */}
+            <div className="space-y-2.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block px-1">
+                Quick Actions
+              </span>
+
+              <button
+                type="button"
+                onClick={() => handleSendMessage(`Explain ${currentTopicName} in simple words with intuitive concepts`)}
+                disabled={isSendingMessage || !session}
+                className="w-full flex items-center space-x-3 p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold transition-all group active:scale-[0.98]"
+              >
+                <div className="w-7 h-7 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center group-hover:bg-indigo-500/30">
+                  <BookOpen className="w-3.5 h-3.5" />
+                </div>
+                <span>Explain this topic</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSendMessage(`Give a clear, concrete example of ${currentTopicName} with step-by-step trace`)}
+                disabled={isSendingMessage || !session}
+                className="w-full flex items-center space-x-3 p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold transition-all group active:scale-[0.98]"
+              >
+                <div className="w-7 h-7 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center group-hover:bg-purple-500/30">
+                  <Code2 className="w-3.5 h-3.5" />
+                </div>
+                <span>Give an example</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSendMessage(`What are common questions and edge cases students ask regarding ${currentTopicName}?`)}
+                disabled={isSendingMessage || !session}
+                className="w-full flex items-center space-x-3 p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold transition-all group active:scale-[0.98]"
+              >
+                <div className="w-7 h-7 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center group-hover:bg-cyan-500/30">
+                  <HelpCircle className="w-3.5 h-3.5" />
+                </div>
+                <span>Ask a question</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleGeneratePractice('medium')}
+                disabled={isGeneratingPractice || isSendingMessage || !session}
+                className="w-full flex items-center space-x-3 p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold transition-all group active:scale-[0.98]"
+              >
+                <div className="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500/30">
+                  <Dumbbell className="w-3.5 h-3.5" />
+                </div>
+                <span>Practice problems</span>
+              </button>
+            </div>
+
+            {/* Study Credits Badge matching mockup */}
+            <div className="pt-4 border-t border-slate-800">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 to-indigo-500/10 border border-amber-500/20">
+                <div className="flex items-center space-x-2">
+                  <div className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                    <Zap className="w-3.5 h-3.5 fill-amber-400" />
+                  </div>
+                  <span className="text-xs font-semibold text-slate-200">Study Credits</span>
+                </div>
+                <span className="text-xs font-extrabold text-amber-400 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30">
+                  24 left
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Preferences & Settings */}
+          <TutorPreferences
+            language={language}
+            explanationLevel={explanationLevel}
+            onChangePreferences={handleChangePreferences}
+            disabled={isSendingMessage}
+          />
+
+          {session && (
+            <button
+              type="button"
+              onClick={handleCompleteSession}
+              disabled={isCompletingSession || session.status === 'completed'}
+              className="w-full inline-flex items-center justify-center space-x-2 py-3 px-4 rounded-2xl text-xs font-bold text-emerald-400 bg-emerald-950/40 hover:bg-emerald-950/60 border border-emerald-500/30 transition-all shadow-sm disabled:opacity-50"
+            >
+              <CheckCircle className="w-4 h-4 text-emerald-400" />
+              <span>
+                {session.status === 'completed' ? 'Topic Mastered ✓' : 'Mark Topic Mastered'}
+              </span>
+            </button>
+          )}
+        </div>
+
+        {/* Right Main Chat & Practice Column */}
+        <div className="lg:col-span-9 space-y-5">
+          {session ? (
+            <>
+              {/* Teaching Stage Progress */}
+              <TeachingProgress
+                currentStage={session.current_stage}
+                onSelectStage={handleSelectStage}
+              />
+
+              {/* Active Practice Card if triggered */}
               {activeQuestion && (
                 <PracticeCard
                   question={activeQuestion}
@@ -581,111 +592,43 @@ export const TutorPage: React.FC = () => {
                 />
               )}
 
-              {/* Chat Stream */}
+              {/* Dark Futuristic Chat Interface */}
               <TutorChat
                 messages={messages}
                 onSendMessage={handleSendMessage}
                 suggestedAction={suggestedAction}
                 isSending={isSendingMessage}
+                topicName={currentTopicName}
               />
-            </div>
-
-            {/* Right Column: Personalization & Session Actions */}
-            <div className="lg:col-span-1 space-y-4">
-              {/* Tutor Preferences Panel */}
-              <TutorPreferences
-                language={language}
-                explanationLevel={explanationLevel}
-                onChangePreferences={handleChangePreferences}
-                disabled={isSendingMessage}
-              />
-
-              {/* Quick Actions Panel */}
-              <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs space-y-3">
-                <span className="text-xs font-semibold text-gray-700 flex items-center space-x-1">
-                  <HelpCircle className="w-3.5 h-3.5 text-gray-400" />
-                  <span>Practice & Verification</span>
-                </span>
-
+            </>
+          ) : (
+            <div className="bg-[#0b1021] text-slate-100 rounded-3xl border border-slate-800 p-12 text-center shadow-xl">
+              <div className="w-16 h-16 rounded-3xl bg-indigo-600/20 border border-indigo-500/40 text-indigo-400 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-indigo-500/10">
+                <Compass className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-black text-white">
+                Ready to Master {currentTopicName}?
+              </h3>
+              <p className="mt-2 text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
+                Click below to launch your adaptive 1-on-1 tutoring session. Your tutor will walk through concepts, trace step-by-step examples, and test your understanding.
+              </p>
+              <div className="mt-6 flex justify-center">
                 <button
                   type="button"
-                  onClick={() => handleGeneratePractice('medium')}
-                  disabled={isGeneratingPractice || isSendingMessage}
-                  className="w-full inline-flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors"
+                  onClick={handleStartSession}
+                  disabled={!selectedCourseId || !selectedTopicId || isLoadingSession}
+                  className="inline-flex items-center space-x-2 px-6 py-3 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 transition-all shadow-lg shadow-indigo-500/25 active:scale-[0.98]"
                 >
-                  {isGeneratingPractice ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="w-3.5 h-3.5" />
-                  )}
-                  <span>Generate Practice Question</span>
+                  <Sparkles className="w-4 h-4" />
+                  <span>Start AI Tutoring</span>
                 </button>
-
-                <button
-                  type="button"
-                  onClick={handleCompleteSession}
-                  disabled={isCompletingSession || session.status === 'completed'}
-                  className="w-full inline-flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors disabled:opacity-50"
-                >
-                  {isCompletingSession ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <CheckCircle className="w-3.5 h-3.5" />
-                  )}
-                  <span>
-                    {session.status === 'completed'
-                      ? 'Session Completed'
-                      : 'Mark Topic Mastered'}
-                  </span>
-                </button>
-
-                {session.plan_item_id && (
-                  <Link
-                    to={`/courses/${selectedCourseId}/study-plan`}
-                    className="w-full inline-flex items-center justify-center space-x-1 py-2 text-xs font-medium text-gray-500 hover:text-indigo-600 transition-colors"
-                  >
-                    <span>Return to Study Plan</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </Link>
-                )}
               </div>
             </div>
-          </div>
+          )}
         </div>
-      ) : (
-        /* Empty State when no session is active */
-        <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center shadow-xs">
-          <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4">
-            <Bot className="w-8 h-8" />
-          </div>
-          <h2 className="text-xl font-bold text-gray-900">
-            Select a Course & Topic to Begin Tutoring
-          </h2>
-          <p className="mt-2 text-sm text-gray-500 max-w-md mx-auto leading-relaxed">
-            Choose any topic from your uploaded syllabus above. CoursePilot AI will trace your prerequisite gaps, adapt explanations to your preferred language, and generate grounded practice problems.
-          </p>
-          <div className="mt-6 flex justify-center">
-            <button
-              type="button"
-              onClick={handleStartSession}
-              disabled={!selectedCourseId || !selectedTopicId || isLoadingSession}
-              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition-all shadow-xs"
-            >
-              {isLoadingSession ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Setting up session...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4" />
-                  <span>Launch 1-on-1 Session</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 };
+
+export default TutorPage;

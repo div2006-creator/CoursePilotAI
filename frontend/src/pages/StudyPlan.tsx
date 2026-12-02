@@ -295,20 +295,32 @@ export const StudyPlan: React.FC = () => {
         </div>
       )}
 
-      {/* Top Header & Course Selector Bar */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="flex items-center space-x-2 text-xs font-semibold text-indigo-600 tracking-wide uppercase">
-            <Compass className="w-4 h-4" />
-            <span>Adaptive Study Roadmap</span>
+      {/* Top Header matching Bottom-Left Mockup */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center space-x-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+            <Link
+              to={selectedCourseId ? `/courses/${selectedCourseId}` : '/courses'}
+              className="hover:underline flex items-center space-x-1"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Course</span>
+            </Link>
+            <span>/</span>
+            <span>Study Planner</span>
           </div>
 
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-            {plan ? plan.course_title : selectedCourse ? selectedCourse.title : 'Study Plan'}
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+            <span>Study Planner</span>
+            {selectedCourse && (
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60">
+                {selectedCourse.title}
+              </span>
+            )}
           </h1>
 
-          <p className="text-sm text-gray-500">
-            Personalized, prerequisite-respecting study schedule tailored to your knowledge gaps.
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            Your personalized study roadmap
           </p>
         </div>
 
