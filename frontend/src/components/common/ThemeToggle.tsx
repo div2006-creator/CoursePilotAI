@@ -7,6 +7,7 @@ interface ThemeToggleProps {
   className?: string;
 }
 
+
 export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, className = '' }) => {
   const { theme, isDark, setTheme, toggleTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
@@ -76,11 +77,10 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, cla
                   setTheme(opt.value);
                   setIsOpen(false);
                 }}
-                className={`w-full flex items-center space-x-2 px-3 py-1.5 text-xs font-medium text-left transition-colors ${
-                  isSelected
+                className={`w-full flex items-center space-x-2 px-3 py-1.5 text-xs font-medium text-left transition-colors ${isSelected
                     ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40'
                     : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700/50'
-                }`}
+                  }`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{opt.label}</span>
