@@ -37,6 +37,25 @@ export const getCurrentUser = async (): Promise<ApiResponse<AuthUser>> => {
   return response.data;
 };
 
+export const updateProfile = async (payload: {
+  name?: string;
+  email?: string;
+}): Promise<ApiResponse<AuthUser>> => {
+  const response = await apiClient.patch<ApiResponse<AuthUser>>('/auth/me', payload);
+  return response.data;
+};
+
+export const changePassword = async (payload: {
+  current_password: string;
+  new_password: string;
+}): Promise<ApiResponse<{ updated: boolean }>> => {
+  const response = await apiClient.post<ApiResponse<{ updated: boolean }>>(
+    '/auth/change-password',
+    payload
+  );
+  return response.data;
+};
+
 export const logout = (): void => {
   clearAccessToken();
 };
@@ -45,6 +64,8 @@ export const authService = {
   register,
   login,
   getCurrentUser,
+  updateProfile,
+  changePassword,
   logout,
 };
 

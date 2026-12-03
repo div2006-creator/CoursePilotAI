@@ -32,7 +32,18 @@ export const Courses: React.FC = () => {
   const navigate = useNavigate();
 
   const [courses, setCourses] = useState<Course[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    return params.get('search') || '';
+  });
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const nextQ = params.get('search');
+    if (nextQ !== null) {
+      setSearchQuery(nextQ);
+    }
+  }, [location.search]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(() => {

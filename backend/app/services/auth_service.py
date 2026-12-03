@@ -92,3 +92,61 @@ def authenticate_user(db: Session, email: str, password: str) -> User:
 
     return user
 
+
+def update_user_profile(
+    db: Session,
+    user: User,
+    name: str | None = None,
+    email: str | None = None,
+) -> User:
+    """Update the authenticated user's display name and/or email address."""
+    if email is not None:
+        normalized_email = normalize_email_value(email)
+        if normalized_email != user.email:
+            existing = get_user_by_email(db, normalized_email)
+            if existing is not None and existing.id != user.id:
+                raise EmailAlreadyRegisteredError(
+                    "An account with this email address already exists"
+                )
+            user.email = normalized_email
+
+    if name is not None:
+        user.name = name.strip()
+
+    try:
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return user
+    except IntegrityError as exc:
+        db.rollback()
+        raise EmailAlreadyRegisteredError(
+            "An account with this email address already exists"
+        ) from exc
+    except SQLAlchemyError as exc:
+        db.rollback()
+        logger.error("Database error while updating user profile: %s", exc)
+        raise AuthServiceDatabaseError("Failed to update user profile") from exc
+
+
+def change_user_password(
+    db: Session,
+    user: User,
+    current_password: str,
+    new_password: str,
+) -> User:
+    """Verify current password and persist a new bcrypt password hash."""
+    if not verify_password(current_password, user.password_hash):
+        raise InvalidCredentialsError("Current password is incorrect")
+
+    user.password_hash = hash_password(new_password)
+    try:
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return user
+    except SQLAlchemyError as exc:
+        db.rollback()
+        logger.error("Database error while changing password: %s", exc)
+        raise AuthServiceDatabaseError("Failed to update password") from exc
+

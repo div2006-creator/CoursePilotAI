@@ -125,5 +125,53 @@ class LoginResponse(APIResponse[TokenResponse]):
 
 
 class CurrentUserResponse(APIResponse[UserResponse]):
-    """Standardized response for GET /api/v1/auth/me."""
+    """Standardized response for GET and PATCH /api/v1/auth/me."""
+
+
+class ProfileUpdateRequest(BaseModel):
+    """Payload for updating the authenticated user's profile."""
+
+    name: Optional[str] = Field(default=None, min_length=2, max_length=120)
+    email: Optional[EmailStr] = Field(default=None)
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def strip_name(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
+    @field_validator("name", mode="after")
+    @classmethod
+    def validate_name_non_blank(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and len(value) < 2:
+            raise ValueError("Name must be at least 2 characters long")
+        return value
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, value: object) -> object:
+        if isinstance(value, str):
+            return normalize_email_value(value)
+        return value
+
+
+class PasswordChangeRequest(BaseModel):
+    """Payload for changing the authenticated user's password."""
+
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=72)
+
+    @field_validator("new_password", mode="after")
+    @classmethod
+    def validate_new_password_bytes(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > MAX_BCRYPT_PASSWORD_BYTES:
+            raise ValueError(
+                f"Password must not exceed {MAX_BCRYPT_PASSWORD_BYTES} UTF-8 bytes"
+            )
+        return value
+
+
+class MessageResponse(APIResponse[dict]):
+    """Standardized simple message response."""
 

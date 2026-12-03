@@ -28,6 +28,7 @@ import { KnowledgeGaps } from './pages/KnowledgeGaps';
 import { TutorPage } from './pages/TutorPage';
 import { StudyPlanPage } from './pages/StudyPlanPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { LandingPage } from './pages/LandingPage';
@@ -38,15 +39,24 @@ const AuthenticatedLayout: React.FC = () => {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen flex bg-[#f4f7fc] dark:bg-[#070b18] text-slate-800 dark:text-slate-100 transition-colors duration-200">
-        {/* Sleek Sidebar matching design */}
+      <div className="min-h-screen flex bg-[#f6f6ef] dark:bg-[#08130f] text-slate-800 dark:text-slate-100 transition-colors duration-200 relative">
+        {/* Subtle Sage & Warm Sand Decorative Background Waves */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 overflow-hidden z-0"
+        >
+          <div className="absolute -top-24 right-0 w-[520px] h-[340px] rounded-full bg-gradient-to-bl from-[#d5ebdf]/70 via-[#e8f0df]/40 to-transparent dark:from-emerald-950/30 dark:via-transparent blur-2xl" />
+          <div className="absolute top-28 right-48 w-[360px] h-[220px] rounded-full bg-gradient-to-tr from-[#f6ead0]/60 to-transparent dark:from-amber-950/15 dark:to-transparent blur-2xl" />
+        </div>
+
+        {/* Sleek Forest Green Sidebar */}
         <Sidebar
           isOpen={isMobileSidebarOpen}
           onClose={() => setIsMobileSidebarOpen(false)}
         />
 
         {/* Main Content Column */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="relative z-10 flex-1 flex flex-col min-w-0">
           <Header onMenuToggle={() => setIsMobileSidebarOpen((prev) => !prev)} />
 
           <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-20 md:pb-8">
@@ -148,6 +158,7 @@ export const App: React.FC = () => {
               <Route path="/study-plan" element={<StudyPlanPage />} />
               <Route path="/analytics" element={<AnalyticsPage />} />
               <Route path="/knowledge-graph" element={<KnowledgeGraph />} />
+              <Route path="/settings" element={<SettingsPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

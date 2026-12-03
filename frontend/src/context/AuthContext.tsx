@@ -17,6 +17,7 @@ export interface AuthContextValue {
   isLoading: boolean;
   login: (payload: LoginPayload) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
+  updateProfile: (payload: { name?: string; email?: string }) => Promise<AuthUser>;
   logout: () => void;
 }
 
@@ -99,6 +100,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setUser(meResponse.data);
   }, []);
 
+  const updateProfile = useCallback(
+    async (payload: { name?: string; email?: string }): Promise<AuthUser> => {
+      const response = await authService.updateProfile(payload);
+      setUser(response.data);
+      return response.data;
+    },
+    []
+  );
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -106,9 +116,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       isLoading,
       login,
       register,
+      updateProfile,
       logout,
     }),
-    [user, isLoading, login, register, logout]
+    [user, isLoading, login, register, updateProfile, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

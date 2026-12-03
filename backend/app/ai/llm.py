@@ -140,8 +140,6 @@ def generate_completion(
         }
         if max_tokens is not None:
             payload["max_tokens"] = max_tokens
-        elif response_format == "json":
-            payload["max_tokens"] = 4096
         if response_format == "json":
             payload["response_format"] = {"type": "json_object"}
     else:

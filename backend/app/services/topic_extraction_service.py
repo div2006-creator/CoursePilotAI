@@ -250,6 +250,7 @@ def extract_topics_from_course(
             prompt=user_prompt,
             system=system_prompt,
             response_format="json",
+            max_tokens=4096,
         )
         validated_result = validate_extracted_topics(raw_response)
     except (OllamaConnectionError, OllamaModelNotFoundError, OllamaTimeoutError, LLMError, TopicValidationError) as exc:

@@ -20,6 +20,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, cla
         setIsOpen(false);
       }
     };
+
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
     }
@@ -78,8 +79,8 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, cla
                   setIsOpen(false);
                 }}
                 className={`w-full flex items-center space-x-2 px-3 py-1.5 text-xs font-medium text-left transition-colors ${isSelected
-                    ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700/50'
+                  ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40'
+                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700/50'
                   }`}
               >
                 <Icon className="w-3.5 h-3.5" />

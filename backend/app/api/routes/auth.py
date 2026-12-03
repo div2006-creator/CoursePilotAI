@@ -11,6 +11,9 @@ from app.schemas.auth import (
     CurrentUserResponse,
     LoginRequest,
     LoginResponse,
+    MessageResponse,
+    PasswordChangeRequest,
+    ProfileUpdateRequest,
     RegisterRequest,
     RegisterResponse,
     TokenResponse,
@@ -21,7 +24,9 @@ from app.services.auth_service import (
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
     authenticate_user,
+    change_user_password,
     register_user,
+    update_user_profile,
 )
 
 router = APIRouter()
@@ -97,5 +102,77 @@ def get_me(
         success=True,
         data=UserResponse.model_validate(current_user),
         message="User profile retrieved successfully",
+    )
+
+
+@router.patch(
+    "/me",
+    response_model=CurrentUserResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Update currently authenticated user profile",
+)
+def update_me(
+    payload: ProfileUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> CurrentUserResponse:
+    try:
+        updated = update_user_profile(
+            db,
+            current_user,
+            name=payload.name,
+            email=str(payload.email) if payload.email is not None else None,
+        )
+    except EmailAlreadyRegisteredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+    except AuthServiceDatabaseError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(exc),
+        ) from exc
+
+    return CurrentUserResponse(
+        success=True,
+        data=UserResponse.model_validate(updated),
+        message="Profile updated successfully",
+    )
+
+
+@router.post(
+    "/change-password",
+    response_model=MessageResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Change password for the currently authenticated user",
+)
+def change_password(
+    payload: PasswordChangeRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> MessageResponse:
+    try:
+        change_user_password(
+            db,
+            current_user,
+            current_password=payload.current_password,
+            new_password=payload.new_password,
+        )
+    except InvalidCredentialsError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+    except AuthServiceDatabaseError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(exc),
+        ) from exc
+
+    return MessageResponse(
+        success=True,
+        data={"updated": True},
+        message="Password updated successfully",
     )
 

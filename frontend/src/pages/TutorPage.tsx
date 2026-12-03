@@ -45,6 +45,8 @@ import {
   TutorChat,
   PracticeCard,
 } from '../components/tutor';
+import { useAuth } from '../context/AuthContext';
+import { loadUserPreferences } from './SettingsPage';
 
 export const TutorPage: React.FC = () => {
   const { courseId: paramCourseId, topicId: paramTopicId } = useParams<{
@@ -81,9 +83,13 @@ export const TutorPage: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
+  const { user } = useAuth();
   // Preferences
-  const [language, setLanguage] = useState<TutorLanguage>('english');
-  const [explanationLevel, setExplanationLevel] = useState<ExplanationLevel>('intermediate');
+  const initialPrefs = loadUserPreferences(user?.id);
+  const [language, setLanguage] = useState<TutorLanguage>(initialPrefs.defaultLanguage);
+  const [explanationLevel, setExplanationLevel] = useState<ExplanationLevel>(
+    initialPrefs.defaultLevel
+  );
 
   // Load user courses on mount
   useEffect(() => {

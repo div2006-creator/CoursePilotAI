@@ -145,6 +145,10 @@ export interface HealthStatus {
   version: string;
   timestamp: string;
   environment: string;
+  database?: string;
+  ollama?: string;
+  model_available?: boolean;
+  summary?: string;
 }
 
 export interface ApiResponse<T> {
