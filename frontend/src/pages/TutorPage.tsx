@@ -404,12 +404,12 @@ export const TutorPage: React.FC = () => {
         </div>
 
         {/* Course & Topic Selection Pickers */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto min-w-0">
           <select
             value={selectedCourseId}
             onChange={(e) => setSelectedCourseId(e.target.value)}
             disabled={isLoadingSession || isSendingMessage}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full sm:w-auto max-w-full min-w-0 truncate rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600"
           >
             <option value="" disabled>Select Course...</option>
             {courses.map((c) => (
@@ -421,7 +421,7 @@ export const TutorPage: React.FC = () => {
             value={selectedTopicId}
             onChange={(e) => setSelectedTopicId(e.target.value)}
             disabled={isLoadingSession || isSendingMessage || topics.length === 0}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[200px]"
+            className="w-full sm:w-auto max-w-full sm:max-w-[200px] min-w-0 truncate rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600"
           >
             <option value="" disabled>Select Topic...</option>
             {topics.map((t) => (
@@ -489,53 +489,55 @@ export const TutorPage: React.FC = () => {
                 Quick Actions
               </span>
 
-              <button
-                type="button"
-                onClick={() => handleSendMessage(`Explain ${currentTopicName} in simple words with intuitive concepts`)}
-                disabled={isSendingMessage || !session}
-                className="w-full flex items-center space-x-3 p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold transition-all group active:scale-[0.98]"
-              >
-                <div className="w-7 h-7 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center group-hover:bg-indigo-500/30">
-                  <BookOpen className="w-3.5 h-3.5" />
-                </div>
-                <span>Explain this topic</span>
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleSendMessage(`Explain ${currentTopicName} in simple words with intuitive concepts`)}
+                  disabled={isSendingMessage || !session}
+                  className="w-full flex items-center space-x-2.5 sm:space-x-3 p-2.5 sm:p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold text-left transition-all group active:scale-[0.98]"
+                >
+                  <div className="w-7 h-7 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0 group-hover:bg-indigo-500/30">
+                    <BookOpen className="w-3.5 h-3.5" />
+                  </div>
+                  <span className="truncate">Explain this topic</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handleSendMessage(`Give a clear, concrete example of ${currentTopicName} with step-by-step trace`)}
-                disabled={isSendingMessage || !session}
-                className="w-full flex items-center space-x-3 p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold transition-all group active:scale-[0.98]"
-              >
-                <div className="w-7 h-7 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center group-hover:bg-purple-500/30">
-                  <Code2 className="w-3.5 h-3.5" />
-                </div>
-                <span>Give an example</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handleSendMessage(`Give a clear, concrete example of ${currentTopicName} with step-by-step trace`)}
+                  disabled={isSendingMessage || !session}
+                  className="w-full flex items-center space-x-2.5 sm:space-x-3 p-2.5 sm:p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold text-left transition-all group active:scale-[0.98]"
+                >
+                  <div className="w-7 h-7 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0 group-hover:bg-purple-500/30">
+                    <Code2 className="w-3.5 h-3.5" />
+                  </div>
+                  <span className="truncate">Give an example</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handleSendMessage(`What are common questions and edge cases students ask regarding ${currentTopicName}?`)}
-                disabled={isSendingMessage || !session}
-                className="w-full flex items-center space-x-3 p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold transition-all group active:scale-[0.98]"
-              >
-                <div className="w-7 h-7 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center group-hover:bg-cyan-500/30">
-                  <HelpCircle className="w-3.5 h-3.5" />
-                </div>
-                <span>Ask a question</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handleSendMessage(`What are common questions and edge cases students ask regarding ${currentTopicName}?`)}
+                  disabled={isSendingMessage || !session}
+                  className="w-full flex items-center space-x-2.5 sm:space-x-3 p-2.5 sm:p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold text-left transition-all group active:scale-[0.98]"
+                >
+                  <div className="w-7 h-7 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0 group-hover:bg-cyan-500/30">
+                    <HelpCircle className="w-3.5 h-3.5" />
+                  </div>
+                  <span className="truncate">Ask a question</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handleGeneratePractice('medium')}
-                disabled={isGeneratingPractice || isSendingMessage || !session}
-                className="w-full flex items-center space-x-3 p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold transition-all group active:scale-[0.98]"
-              >
-                <div className="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500/30">
-                  <Dumbbell className="w-3.5 h-3.5" />
-                </div>
-                <span>Practice problems</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handleGeneratePractice('medium')}
+                  disabled={isGeneratingPractice || isSendingMessage || !session}
+                  className="w-full flex items-center space-x-2.5 sm:space-x-3 p-2.5 sm:p-3 rounded-2xl bg-[#131b33] hover:bg-[#1a2546] border border-slate-700/60 hover:border-indigo-500/50 text-slate-200 text-xs font-semibold text-left transition-all group active:scale-[0.98]"
+                >
+                  <div className="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 group-hover:bg-emerald-500/30">
+                    <Dumbbell className="w-3.5 h-3.5" />
+                  </div>
+                  <span className="truncate">Practice problems</span>
+                </button>
+              </div>
             </div>
 
             {/* Study Credits Badge matching mockup */}

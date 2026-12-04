@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom';
 import {
   LayoutDashboard,
+  BookOpen,
   BotMessageSquare,
   CalendarCheck,
   BarChart3,
@@ -68,15 +69,15 @@ const AuthenticatedLayout: React.FC = () => {
           </footer>
         </div>
 
-        {/* Mobile Bottom Navigation Bar (as seen in right mobile mockup) */}
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white/95 dark:bg-[#0e1428]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 z-40 flex items-center justify-around px-2">
+        {/* Mobile Bottom Navigation Bar */}
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#f6f6ef]/95 dark:bg-[#091812]/95 backdrop-blur-md border-t border-[#e3e6de] dark:border-[#1c362b] z-40 flex items-center justify-around px-1">
           <NavLink
             to="/dashboard"
             className={({ isActive }) =>
-              `flex flex-col items-center space-y-1 py-1 px-3 text-[11px] font-semibold transition-colors ${
+              `flex flex-col items-center space-y-1 py-1 px-2 text-[11px] font-semibold transition-colors ${
                 isActive
-                  ? 'text-indigo-600 dark:text-indigo-400'
-                  : 'text-slate-400 hover:text-slate-600'
+                  ? 'text-[#10271e] dark:text-emerald-400'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`
             }
           >
@@ -85,12 +86,26 @@ const AuthenticatedLayout: React.FC = () => {
           </NavLink>
 
           <NavLink
+            to="/courses"
+            className={({ isActive }) =>
+              `flex flex-col items-center space-y-1 py-1 px-2 text-[11px] font-semibold transition-colors ${
+                isActive
+                  ? 'text-[#10271e] dark:text-emerald-400'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+              }`
+            }
+          >
+            <BookOpen className="w-5 h-5" />
+            <span>Courses</span>
+          </NavLink>
+
+          <NavLink
             to="/tutor"
             className={({ isActive }) =>
-              `flex flex-col items-center space-y-1 py-1 px-3 text-[11px] font-semibold transition-colors ${
+              `flex flex-col items-center space-y-1 py-1 px-2 text-[11px] font-semibold transition-colors ${
                 isActive
-                  ? 'text-indigo-600 dark:text-indigo-400'
-                  : 'text-slate-400 hover:text-slate-600'
+                  ? 'text-[#10271e] dark:text-emerald-400'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`
             }
           >
@@ -101,10 +116,10 @@ const AuthenticatedLayout: React.FC = () => {
           <NavLink
             to="/study-plan"
             className={({ isActive }) =>
-              `flex flex-col items-center space-y-1 py-1 px-3 text-[11px] font-semibold transition-colors ${
+              `flex flex-col items-center space-y-1 py-1 px-2 text-[11px] font-semibold transition-colors ${
                 isActive
-                  ? 'text-indigo-600 dark:text-indigo-400'
-                  : 'text-slate-400 hover:text-slate-600'
+                  ? 'text-[#10271e] dark:text-emerald-400'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`
             }
           >
@@ -115,10 +130,10 @@ const AuthenticatedLayout: React.FC = () => {
           <NavLink
             to="/analytics"
             className={({ isActive }) =>
-              `flex flex-col items-center space-y-1 py-1 px-3 text-[11px] font-semibold transition-colors ${
+              `flex flex-col items-center space-y-1 py-1 px-2 text-[11px] font-semibold transition-colors ${
                 isActive
-                  ? 'text-indigo-600 dark:text-indigo-400'
-                  : 'text-slate-400 hover:text-slate-600'
+                  ? 'text-[#10271e] dark:text-emerald-400'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`
             }
           >

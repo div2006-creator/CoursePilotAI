@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Search,
   Sun,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -42,7 +43,9 @@ export const Header: React.FC<HeaderProps> = ({ onMenuToggle }) => {
   const navigate = useNavigate();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const mobileSearchInputRef = useRef<HTMLInputElement>(null);
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -72,6 +75,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuToggle }) => {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setIsMobileSearchOpen(false);
     const q = searchQuery.trim();
     if (!q) {
       navigate('/courses');
@@ -289,66 +293,84 @@ export const Header: React.FC<HeaderProps> = ({ onMenuToggle }) => {
   };
 
   return (
-    <header className="sticky top-0 z-20 h-16 bg-[#f6f6ef]/85 dark:bg-[#08130f]/85 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-4 transition-colors">
-      <div className="flex items-center space-x-3 flex-1 max-w-md">
-        {onMenuToggle && (
-          <button
-            type="button"
-            onClick={onMenuToggle}
-            className="p-2 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white md:hidden"
-            aria-label="Toggle Navigation"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-        )}
+    <header className="sticky top-0 z-20 bg-[#f6f6ef]/90 dark:bg-[#08130f]/90 backdrop-blur-md transition-colors">
+      <div className="h-16 px-4 sm:px-8 flex items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center space-x-2.5 sm:space-x-3 flex-1 max-w-md min-w-0">
+          {onMenuToggle && (
+            <button
+              type="button"
+              onClick={onMenuToggle}
+              className="p-2 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white md:hidden shrink-0"
+              aria-label="Toggle Navigation"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          )}
 
-        {/* Search Input matching mockup */}
-        <form onSubmit={handleSearchSubmit} className="relative flex-1 hidden sm:block">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search topics, ask anything... (Ctrl + K)"
-            className="w-full rounded-full border border-[#e3e6de] dark:border-[#1c362b] bg-white/95 dark:bg-[#0f1f18] pl-10 pr-4 py-2 text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
-          />
-        </form>
-      </div>
+          {/* Desktop/Tablet Search Input */}
+          <form onSubmit={handleSearchSubmit} className="relative flex-1 hidden sm:block">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search topics, ask anything... (Ctrl + K)"
+              className="w-full rounded-full border border-[#e3e6de] dark:border-[#1c362b] bg-white/95 dark:bg-[#0f1f18] pl-10 pr-4 py-2 text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+            />
+          </form>
 
-      {/* Right Controls: Notification Bell + Theme Switch + Initials Circle + Logout */}
-      <div className="flex items-center space-x-2.5">
-        {/* Notification Bell & Dropdown */}
-        <div className="relative" ref={dropdownRef}>
+          {/* Mobile Search Toggle */}
           <button
             type="button"
             onClick={() => {
-              const nextOpen = !isNotificationsOpen;
-              setIsNotificationsOpen(nextOpen);
-              if (nextOpen) {
-                void loadNotifications();
+              const next = !isMobileSearchOpen;
+              setIsMobileSearchOpen(next);
+              if (next) {
+                setTimeout(() => mobileSearchInputRef.current?.focus(), 20);
               }
             }}
-            aria-label="Notifications"
-            aria-expanded={isNotificationsOpen}
-            className="relative p-2 rounded-full bg-white/80 dark:bg-[#0f1f18] border border-[#e3e6de] dark:border-[#1c362b] text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-[#173025] transition-colors shadow-2xs"
-            title="Notifications"
+            aria-label="Search topics"
+            aria-expanded={isMobileSearchOpen}
+            className="sm:hidden p-2 rounded-full bg-white/80 dark:bg-[#0f1f18] border border-[#e3e6de] dark:border-[#1c362b] text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-[#173025] transition-colors shadow-2xs"
           >
-            <Bell className="w-4 h-4" />
-            {unreadCount > 0 && (
-              <span
-                aria-label={`${unreadCount} unread notifications`}
-                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#0f1f18]"
-              />
-            )}
+            {isMobileSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
           </button>
+        </div>
 
-          {isNotificationsOpen && (
-            <div
-              role="region"
-              aria-label="Notifications panel"
-              className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-[#0f1f18] border border-[#e3e6de] dark:border-[#1c362b] shadow-xl overflow-hidden z-50"
+        {/* Right Controls: Notification Bell + Theme Switch + Initials Circle + Logout */}
+        <div className="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
+          {/* Notification Bell & Dropdown */}
+          <div className="relative" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => {
+                const nextOpen = !isNotificationsOpen;
+                setIsNotificationsOpen(nextOpen);
+                if (nextOpen) {
+                  void loadNotifications();
+                }
+              }}
+              aria-label="Notifications"
+              aria-expanded={isNotificationsOpen}
+              className="relative p-2 rounded-full bg-white/80 dark:bg-[#0f1f18] border border-[#e3e6de] dark:border-[#1c362b] text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-[#173025] transition-colors shadow-2xs"
+              title="Notifications"
             >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span
+                  aria-label={`${unreadCount} unread notifications`}
+                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#0f1f18]"
+                />
+              )}
+            </button>
+
+            {isNotificationsOpen && (
+              <div
+                role="region"
+                aria-label="Notifications panel"
+                className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 rounded-2xl bg-white dark:bg-[#0f1f18] border border-[#e3e6de] dark:border-[#1c362b] shadow-xl overflow-hidden z-50"
+              >
               <div className="px-4 py-3 border-b border-slate-100 dark:border-[#1c362b] flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <span className="text-sm font-bold text-slate-900 dark:text-white">
@@ -480,7 +502,25 @@ export const Header: React.FC<HeaderProps> = ({ onMenuToggle }) => {
             <LogOut className="w-4 h-4" />
           </button>
         </div>
+        </div>
       </div>
+
+      {/* Expandable Mobile Search Strip */}
+      {isMobileSearchOpen && (
+        <div className="sm:hidden px-4 pb-3 border-b border-[#e3e6de] dark:border-[#1c362b]">
+          <form onSubmit={handleSearchSubmit} className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              ref={mobileSearchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search topics, courses..."
+              className="w-full rounded-full border border-[#e3e6de] dark:border-[#1c362b] bg-white/95 dark:bg-[#0f1f18] pl-10 pr-4 py-2 text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+            />
+          </form>
+        </div>
+      )}
     </header>
   );
 };

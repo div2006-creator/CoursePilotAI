@@ -296,8 +296,8 @@ export const StudyPlan: React.FC = () => {
       )}
 
       {/* Top Header matching Bottom-Left Mockup */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1 min-w-0">
           <div className="flex items-center space-x-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
             <Link
               to={selectedCourseId ? `/courses/${selectedCourseId}` : '/courses'}
@@ -310,10 +310,10 @@ export const StudyPlan: React.FC = () => {
             <span>Study Planner</span>
           </div>
 
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex flex-wrap items-center gap-2">
             <span>Study Planner</span>
             {selectedCourse && (
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60">
                 {selectedCourse.title}
               </span>
             )}
@@ -325,16 +325,16 @@ export const StudyPlan: React.FC = () => {
         </div>
 
         {/* Course Switcher */}
-        <div className="flex items-center space-x-3 flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto min-w-0">
           {courses.length > 1 && (
-            <div className="relative">
+            <div className="relative w-full sm:w-auto min-w-0 max-w-full">
               <select
                 value={selectedCourseId}
                 onChange={(e) => {
                   setSelectedCourseId(e.target.value);
                   navigate(`/courses/${e.target.value}/study-plan`);
                 }}
-                className="rounded-lg border border-gray-300 bg-white py-2 pl-3 pr-8 text-sm font-medium text-gray-700 shadow-2xs hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full sm:w-auto max-w-full min-w-0 truncate rounded-lg border border-gray-300 bg-white py-2 pl-3 pr-8 text-sm font-medium text-gray-700 shadow-2xs hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-600"
               >
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -348,7 +348,7 @@ export const StudyPlan: React.FC = () => {
           {selectedCourseId && (
             <Link
               to={`/courses/${selectedCourseId}`}
-              className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors shadow-2xs"
+              className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors shadow-2xs shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Course Details</span>
@@ -506,8 +506,8 @@ export const StudyPlan: React.FC = () => {
           <PlanProgress progress={plan.progress} />
 
           {/* View Toggle Tabs */}
-          <div className="flex items-center justify-between border-b border-gray-200 pb-2">
-            <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setActiveTab('calendar')}

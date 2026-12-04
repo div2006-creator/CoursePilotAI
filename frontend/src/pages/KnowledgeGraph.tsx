@@ -501,14 +501,14 @@ export const KnowledgeGraph: React.FC = () => {
 
       {/* Filter and Course Picker Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto min-w-0">
           <select
             value={selectedCourseId}
             onChange={(e) => {
               setSelectedCourseId(e.target.value);
               setActionNotice(null);
             }}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full sm:w-auto max-w-full min-w-0 truncate rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600"
           >
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
@@ -521,7 +521,7 @@ export const KnowledgeGraph: React.FC = () => {
             <select
               value={filterUnit}
               onChange={(e) => setFilterUnit(e.target.value)}
-              className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full sm:w-auto max-w-full min-w-0 truncate rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600"
             >
               <option value="all">All Syllabus Units ({availableUnits.length})</option>
               {availableUnits.map((u) => (
@@ -535,7 +535,7 @@ export const KnowledgeGraph: React.FC = () => {
           <select
             value={filterDifficulty}
             onChange={(e) => setFilterDifficulty(e.target.value)}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full sm:w-auto max-w-full min-w-0 truncate rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600"
           >
             <option value="all">All Difficulties</option>
             <option value="easy">Easy / Foundational</option>
@@ -653,17 +653,17 @@ export const KnowledgeGraph: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="relative w-full h-[620px] rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden flex">
+        <div className="relative w-full h-[460px] sm:h-[560px] lg:h-[620px] rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden flex">
           {/* Cytoscape Canvas */}
           <div
             ref={containerRef}
             className="flex-1 h-full w-full bg-[#f8fafc] dark:bg-[#0b1021] cursor-grab active:cursor-grabbing"
           />
 
-          {/* Right Topic Details Drawer */}
+          {/* Right Topic Details Drawer (Bottom Sheet on mobile, side panel on md+) */}
           {selectedNode && (
             <aside
-              className="w-80 md:w-96 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 overflow-y-auto shadow-xl z-10 flex flex-col justify-between"
+              className="absolute inset-x-0 bottom-0 max-h-[75%] rounded-t-2xl md:rounded-t-none md:static md:max-h-none md:w-80 lg:w-96 border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 overflow-y-auto shadow-xl z-10 flex flex-col justify-between"
               aria-label="Topic details"
             >
               <div className="space-y-4">

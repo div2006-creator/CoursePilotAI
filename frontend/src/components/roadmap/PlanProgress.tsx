@@ -44,7 +44,7 @@ export const PlanProgress: React.FC<PlanProgressProps> = ({ progress }) => {
       )}
 
       {/* Progress Cards Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Completion % */}
         <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-xs">
           <div className="flex items-center justify-between text-xs font-medium text-gray-500">

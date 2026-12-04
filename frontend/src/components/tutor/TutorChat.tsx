@@ -48,7 +48,7 @@ export const TutorChat: React.FC<TutorChatProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-[700px] bg-[#0c1222] rounded-3xl border border-slate-800/80 shadow-2xl overflow-hidden text-slate-100">
+    <div className="flex flex-col h-[460px] sm:h-[580px] lg:h-[680px] bg-[#0c1222] rounded-3xl border border-slate-800/80 shadow-2xl overflow-hidden text-slate-100">
       {/* Messages Scroll Area */}
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 scrollbar-thin scrollbar-thumb-slate-800">
         {messages.length === 0 ? (
